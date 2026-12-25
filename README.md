@@ -1,138 +1,174 @@
-# ad-blocker
+# Fast Ads for Android TV
 
-Fewer ads in JioHotstar, Prime Video and YouTube on an Android TV.
+Watch Prime Video, JioHotstar and YouTube on your TV without sitting through the ads. Fast Ads is free and open source. It runs on the TV itself, so there is no subscription, no account and no server.
 
-This is an early version with three parts:
+| App | What happens to the ads | What you install |
+|---|---|---|
+| Prime Video | They are left out, before the movie and during it. | Fast Ads, the app from this page |
+| JioHotstar | They run at 16x speed, without sound and picture. A break of 70 seconds was over in 10. | Fast Ads |
+| YouTube | There are none. | [SmartTube](https://github.com/yuliskov/SmartTube), a free app from another project |
 
-- `tv_app` is an Android TV app, Fast Ads. It runs the ads in JioHotstar at 16x speed, without sound and picture. In Prime Video, it leaves out the ads.
-- `dns_blocker.py` stops apps from reaching ad servers, for all your devices and from a computer that is always on.
-- `tv_test.py` checks whether an app lets ads be sped up or skipped from outside. That decides which apps Fast Ads could support next.
+![Fast Ads on the TV, with one switch for JioHotstar and one for Prime Video](docs/fast-ads.png)
 
-For YouTube, use [SmartTube](https://github.com/yuliskov/SmartTube) instead of the YouTube app. YouTube sends ads from the same servers as its videos, so DNS can't block them.
+## Before you start
 
-## Fast Ads
+**What you need**
 
-You need Android 10 or newer on the TV, and `adb` on your computer (see [TV test](#tv-test)). To build the app and install it:
+- An Android TV or Google TV with Android 10 or newer. Fast Ads isn't made for Fire TV, Samsung or LG TVs.
+- A Windows, Mac or Linux computer in the same network as the TV. You only need it for the setup.
+
+**What you should know**
+
+> [!WARNING]
+> JioHotstar may lock your account for about a day. [This happened to people who blocked its ads.](https://github.com/uBlockOrigin/uAssets/issues/35246) Fast Ads lets every ad play to its end, only faster. That should be less of a risk, but only JioHotstar knows what it checks. If you don't want to risk it, use Fast Ads for Prime Video only.
+
+- Fast Ads is new. So far it has been used on one real TV, a Sony with Android 10, Prime Video 6.24.15 and JioHotstar 26.12.07.0. It also ran on a simulated Google TV with Android 14, but with test players instead of the two apps. If it behaves differently on your TV, please [report it](#report-a-problem).
+- Amazon and JioHotstar can change their apps at any time. Then Fast Ads may stop working until there is an update.
+- Fast Ads isn't connected to Amazon, JioHotstar or Google. Skipping ads may be against their terms of use, so you use it at your own risk.
+
+## Set it up
+
+### 1. Get the computer ready
+
+1. Download [fast-ads.apk](https://github.com/harrshjain/ad-blocker/releases/latest/download/fast-ads.apk).
+2. Open a terminal (on Windows, PowerShell) and install `adb`, Google's tool for connecting to Android devices:
+
+   | Computer | Command |
+   |---|---|
+   | Windows | `winget install Google.PlatformTools` |
+   | Mac, with [Homebrew](https://brew.sh) | `brew install --cask android-platform-tools` |
+   | Ubuntu, Debian | `sudo apt install adb` |
+
+   You can also [download it from Google](https://developer.android.com/tools/releases/platform-tools).
+3. Close the terminal and open a new one, so that it finds `adb`.
+
+### 2. Connect the computer to the TV
+
+On the TV:
+
+1. Open **Settings > System > About**. On older TVs, it's **Settings > Device Preferences > About**.
+2. Open **Status** and write down the **IP address**, for example `192.168.1.50`. Go back.
+3. Move down to **Android TV OS build** (on older TVs, **Build**) and press OK on it seven times. The TV tells you that you are now a developer.
+4. Go back once, open **Developer options** and turn on **USB debugging**. You don't need a USB cable.
+
+On the computer, with your TV's address:
 
 ```sh
-ANDROID_HOME=/path/to/android/sdk ./tv_app/build.sh
-adb connect TV_ADDRESS
-adb install -r tv_app/fast-ads.apk
+adb connect 192.168.1.50:5555
+```
+
+The TV asks whether to allow USB debugging. Tick **Always allow from this computer** and choose **Allow**. To check the connection, run `adb devices`. Your TV should be in the list, with the word `device` next to it.
+
+<details>
+<summary>The connection fails, and the TV's developer options have <b>Wireless debugging</b></summary>
+
+Some newer TVs want you to pair the computer first. Turn on **Wireless debugging**, open it and choose **Pair device with pairing code**. The TV shows a code and an address. Use that address here, and type in the code when you're asked for it:
+
+```sh
+adb pair 192.168.1.50:37123
+```
+
+Then connect with the address next to **IP address & Port** on the **Wireless debugging** page. Its last number is different:
+
+```sh
+adb connect 192.168.1.50:41234
+```
+
+</details>
+
+### 3. Install Fast Ads
+
+```sh
+cd ~/Downloads
+adb install -r fast-ads.apk
 adb shell cmd notification allow_listener app.fastads/.AdService
 ```
 
-The first build downloads the libraries and the build tool in `tv_app/libs.txt` (about 23 MB). The last line gives the app notification access. Android asks for that before an app may see and control what another app plays. Fast Ads ignores the notifications themselves.
+The last line gives Fast Ads notification access. Android asks for that before an app may see and control what other apps play. Fast Ads doesn't read your notifications.
 
-If you update from version 2.0 or older, restart the TV once. Until then, Android 10 doesn't let the app use the network, which it needs for Prime Video.
+### 4. Turn it on
 
-It works in the background, also after the TV restarts. Open Fast Ads on the TV to turn it on or off for each app.
+1. On the TV, open **Fast Ads**. If you don't see it with your apps, go to **Settings > Apps > See all apps > Fast Ads > Open**.
+2. **Speed up ads in JioHotstar** is already on. Turn it off if you don't want to risk your account (see the warning above).
+3. Turn on **Leave out ads in Prime Video**. You only see this switch if Prime Video is installed. Android asks whether Fast Ads may set up a VPN connection. Choose **OK**. There is no VPN server behind it: [this is what it does](#what-fast-ads-can-see).
+4. Turn **USB debugging** off again in the developer options.
 
-`tv_app/build.sh` first tests the app without a TV. Among other things, it plays thousands of ad breaks against a simulated Hotstar, and stops if a movie would be disturbed for long. To see what the app does on the TV, run `adb logcat -s FastAds`. For all the details, run `adb shell setprop log.tag.FastAds DEBUG` first.
+That's it. Fast Ads works in the background from now on, also after the TV restarts.
 
-### JioHotstar
+### 5. YouTube
 
-What to expect:
+Install [SmartTube](https://github.com/yuliskov/SmartTube#installation) and use it instead of the YouTube app. Its page explains how. Only download it from there: its developer warns that copies from other sites may contain malware.
 
-- The picture freezes for a few seconds, then you see the end of the last ad without sound, and the movie goes on where it stopped. On a Sony TV from 2019, a break with 70 seconds of ads took 10.
-- The app doesn't change the Hotstar app. It connects to its player, Google's media3, and switches the ads' sound and picture off. With nothing left to decode, the player can run them at any speed.
-- Every ad still plays to its end, only much sooner. Hotstar may notice that. Some people who blocked its ads had [their account locked](https://github.com/uBlockOrigin/uAssets/issues/35246) for about a day. If you get an SMS about unusual activity, turn Fast Ads off.
-- If Hotstar refuses the connection, for example after an update, the app mutes the ads and plays them at up to 8x with Android's media controls. On the Sony that is about 5x: a break of 80 seconds took 19.
-- If a movie ever races after an ad, the app notices, mostly within 10 seconds, and puts it back. If it can't, it pauses the movie and shows a message. Then press **Back** on the remote and open the video again.
+### Without a computer
 
-### Prime Video
+You can try the setup with only the TV:
 
-This is off at first. Open Fast Ads on the TV, turn on **Leave out ads in Prime Video**, and choose **OK** when Android asks about a VPN connection.
+1. Install **Downloader by AFTVnews** from the Play Store and open it.
+2. Enter `github.com/harrshjain/ad-blocker/releases/latest/download/fast-ads.apk`. When Android asks, allow Downloader to install unknown apps.
+3. Open **Fast Ads**, choose **Open settings** and turn on **Fast Ads** in the list. If your TV can't open that page, look for **Settings > Apps > Special app access > Notification access**.
+4. Go on with [step 4](#4-turn-it-on).
 
-Before a movie and shortly before every break, Prime Video asks one of Amazon's servers for a list of ads. If it gets no answer, it plays on without them. Fast Ads recognizes these requests by their size and refuses them. Everything else gets through, because Prime Video needs the same server to start a movie and to remember where you stopped.
+In India and some other countries, Google Play Protect may refuse the installation, because it [blocks apps from a browser that ask for notification access](https://developers.google.com/android/play-protect/warning-dev-guidance). Then use a computer.
 
-What to expect:
+## What to expect
 
-- If the size of these requests changes one day, ads will play again. When Fast Ads notices a break in the middle of a movie, it cuts Prime Video off from these servers completely while a movie runs, until the TV restarts. The movie itself comes from others. That removes the breaks as well, but then Prime Video can't remember where you stopped.
-- If three movies in a row don't start, Fast Ads lets the next one have its ads, in case Prime Video can't start without them anymore.
-- Fast Ads uses Android's VPN feature, but no VPN server. It only sees Prime Video's name lookups, and its encrypted connections to those servers. It can't read them, only see how large each request is. No other app is affected.
-- Android allows only one VPN app at a time, so Tailscale and others have to be off on the TV. If another one takes over, the switch goes off and you see a message.
+**Prime Video**
 
-On a Sony TV with Android 10 and Prime Video 6.24.15, this left out the ad before a movie and a break in the middle on December 25, 2026. The movie started after 7 seconds instead of 18 to 27. It continued where it had stopped, give or take three minutes. An earlier version that always cut Prime Video off completely left out the breaks in two more movies, but then one of them started from the beginning again. Still open: whether the next episode starts by itself.
+- Movies start without an ad and play on past the breaks.
+- When you come back to a movie, it may start up to three minutes earlier than where you stopped.
+- Android allows only one VPN app at a time. While Fast Ads is on for Prime Video, others such as Tailscale or NordVPN have to be off on the TV.
 
-Some VPN apps switch themselves on when the TV starts. To keep Fast Ads in charge, make it the TV's fixed VPN app and restart the TV:
+**JioHotstar**
 
-```sh
-adb shell settings put secure always_on_vpn_app app.fastads
-adb reboot
-```
+- At a break, the picture freezes for a few seconds. Then you see the end of the last ad without sound, and the movie goes on where it stopped.
+- If JioHotstar doesn't allow the 16x anymore, for example after an update, Fast Ads mutes the ads and plays them at up to 8x.
 
-To undo that, run `adb shell settings delete secure always_on_vpn_app` and restart the TV again.
+## If something doesn't work
 
-Blocking the ads themselves doesn't work. Prime Video first tries a backup server, and if that one is blocked too, the movie stops with an error after about 45 seconds.
+| What you see | What helps |
+|---|---|
+| `adb connect` fails | Check that the TV is on, in the same network, and that USB debugging is on. For newer TVs, see **Wireless debugging** in [step 2](#2-connect-the-computer-to-the-tv). |
+| `adb devices` says `unauthorized` | Look at the TV and allow your computer. Then connect again. |
+| `INSTALL_FAILED_OLDER_SDK` | The TV has Android 9 or older. Fast Ads needs Android 10. |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The TV has a self-built version of Fast Ads. Run `adb uninstall app.fastads`, then install again. |
+| Fast Ads says it needs notification access | Run the last line of [step 3](#3-install-fast-ads) again. Some TVs with Android 10 and very little memory don't give this access to any app. Fast Ads can't work on them. |
+| Prime Video shows ads | Open Fast Ads and check its switch. It goes off when another VPN app takes over, and it can go off if the TV loses power soon after the setup. If it's on, please [report it](#report-a-problem). Your TV may ask for its ads a little differently. |
+| A Prime Video movie doesn't start | Try again. After three failed starts in a row, Fast Ads lets the ads through. If it only works with the switch off, please [report it](#report-a-problem). |
+| After an ad in JioHotstar, the movie runs too fast or has no sound | Press **Back** on the remote and open the movie again. |
+| JioHotstar reports unusual activity | Turn off **Speed up ads in JioHotstar**, and wait a day. |
+| Another VPN app starts with the TV and takes over | Run `adb shell settings put secure always_on_vpn_app app.fastads` and restart the TV from its settings. `adb shell settings delete secure always_on_vpn_app` undoes that. |
 
-## DNS blocker
+### Report a problem
 
-This stops the apps on all your devices from reaching ad servers. It needs a computer that is always on. It doesn't remove Prime Video's ads (see [Prime Video](#prime-video)).
-
-The names for Prime Video in `rules.txt` come from [another project's tests](https://github.com/atish23/android-tv-adblock). On our TV, blocking them wasn't enough. The blocker itself hasn't been used with the TV yet.
-
-**Don't use it for JioHotstar.** Its ads could be blocked this way, but [paying users report](https://github.com/uBlockOrigin/uAssets/issues/35246) that Hotstar then locks their account for about a day ("Unusual activity", error NM-1001_429). That's why `rules.txt` lets Hotstar's ads through. Fast Ads lets every ad play to its end, which should be less of a risk, but nobody outside Hotstar knows exactly what it checks.
-
-```sh
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python dns_blocker.py
-```
-
-This runs on your own computer only, so you can try it safely. In another terminal, look up an ad server. The answer should be `0.0.0.0`, which means blocked:
+[Open an issue](https://github.com/harrshjain/ad-blocker/issues/new) with your TV's model, its Android version, and the version of Prime Video or JioHotstar. The app's log helps a lot. Turn USB debugging on again, connect, and run:
 
 ```sh
-dig @127.0.0.1 -p 5399 +short vod-dash-pv.amazon.fastly-edge.com
+adb shell setprop log.tag.FastAds DEBUG
 ```
 
-The names to block for each app are in `rules.txt`. Everything else comes from [AdGuard's public list](https://github.com/AdguardTeam/AdGuardSDNSFilter), downloaded at every start.
-
-### Use it on the TV
-
-Run it on a device that is always on. If that device is off or asleep, the TV can't load anything.
-
-1. Install Tailscale on the device and on the TV.
-2. On the device, run `sudo tailscale set --accept-dns=false`, so it doesn't use itself for lookups.
-3. Start the blocker for the whole network:
-   ```sh
-   sudo .venv/bin/python dns_blocker.py --listen 0.0.0.0 --port 53
-   ```
-4. In the Tailscale admin console, open **DNS**, choose **Add nameserver**, then **Custom**, and enter the device's Tailscale address. Turn on **Override DNS servers**. This affects every device on your Tailscale network.
-5. On the TV, open Tailscale, select your avatar, then **App split tunneling**, and tick JioHotstar. Then none of its lookups are filtered.
-
-If Prime Video stops playing, start the blocker with `--lists` and nothing after it. Then it only uses `rules.txt`, without AdGuard's list.
-
-It only answers private networks and Tailscale. Each lookup is printed as `ok` or `BLOCKED`, which helps to find the server behind an ad that got through.
-
-## TV test
-
-You need `adb` on your computer (on a Mac: `brew install --cask android-platform-tools`) and Python 3. On the TV, turn on ADB or USB debugging in the developer options.
-
-Turn Fast Ads off before testing Hotstar, because both change its speed. Then play a movie or show and run:
+Then play the movie until the problem shows up, and save the log right after that:
 
 ```sh
-python3 tv_test.py TV_ADDRESS movie
+adb logcat -d -s FastAds > fast-ads.txt
 ```
 
-The first time, the TV asks whether to allow your computer. Tick **Always allow** and confirm. Then run it again as soon as an ad starts:
+The log has times, positions, sizes and the names of Prime Video's servers. It has no titles and nothing about your account.
 
-```sh
-python3 tv_test.py TV_ADDRESS ad
-```
+## Update or remove it
 
-It uses Android's media controls, not the direct connection that Fast Ads has to Hotstar. It asks the app for 8x speed for up to 3 seconds, then goes back to normal and times the picture to make sure. If the app refuses during an ad, it also tries to jump 10 seconds ahead. The result is printed, and the details are added to `tv-results.jsonl` on your computer.
+**Update:** download the new version and run `adb install -r fast-ads.apk` again. Your settings stay. To hear about new versions, choose **Watch > Custom > Releases** at the top of this page.
 
-If the picture ever keeps racing, press **Back** on the remote and open the video again.
+**Remove:** on the TV, open **Settings > Apps > See all apps > Fast Ads** and choose **Uninstall**.
 
-Nothing is installed on the TV. A small helper is copied there, gets notification access so it can see playback controls, and is removed after each test. Its source is `tv_helper/TvTest.java`.
+## What Fast Ads can see
 
-Turn debugging off again when you're done.
+Fast Ads asks for two strong permissions, so here is what it does with them. It has no server and sends nothing about you to anyone.
 
-### Results so far
+- **Notification access** lets it follow and control the players of JioHotstar and Prime Video. It ignores the notifications themselves.
+- **The VPN permission** lets it stand between Prime Video and the servers that hand out the ads. Before each break, Prime Video asks for a list of ads. Fast Ads recognizes that request by its size and refuses it, and Prime Video plays on. These connections are encrypted, so Fast Ads can't read them. It only sees which servers Prime Video uses and how large each request is. The movies themselves and all other apps don't pass through it.
 
-| App | Speed-up during ads | How to spot an ad |
-|---|---|---|
-| JioHotstar 26.12.07.0, Android 10 | Accepts 8x. Each new ad starts at normal speed again, so the request has to be repeated. | The app stops allowing "seek" |
-| Prime Video 6.24.15, Android 10 | None. During an ad, it ignores every request for another speed or position. | It says it's playing, but at speed 0 |
+You can check all of this in the [source code](tv_app/src/app/fastads). [DEVELOPMENT.md](DEVELOPMENT.md) explains how it works, how to build and test it, and what else is in this repository.
 
-Go back to normal speed before a Hotstar ad ends. If the ad ends while it's sped up, a Dolby movie that plays on the TV's own speakers keeps racing after it, even though Hotstar reports normal speed. Only the positions it reports show the real speed. The comment at the top of `tv_app/src/app/fastads/AdLogic.java` explains why and what helps.
+## License
+
+[MIT](LICENSE): you may use, change and share it for free. The app also contains Google's media3, AndroidX and Guava libraries, which have the [Apache License 2.0](tv_app/LICENSE-libraries.txt).
