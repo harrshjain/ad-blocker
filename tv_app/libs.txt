@@ -1,0 +1,10 @@
+de4851a28e0990ef4da13d52c7766f5a616c9664f7098fb2b23c66398abd30ad androidx/media3/media3-session/1.7.1/media3-session-1.7.1.aar
+f91f4b4f34feb42bcb4d42889e3b4777bfc530b9714ec815d40bac60fe6550dc androidx/media3/media3-common/1.7.1/media3-common-1.7.1.aar
+bbde38dd88eae3217a689530f30fec22857910701793517b4a37e82280281e9b androidx/media3/media3-datasource/1.7.1/media3-datasource-1.7.1.aar
+48c64a15ec3eb11bfb33339e5ceb70ec7f821bd2dfa2eb8675ebd5353317e792 androidx/core/core/1.8.0/core-1.8.0.aar
+81a199ee87c6d3d59fb35f7dbec71b3f1d507128611099b6ac3a4b1c5a0bf1f9 androidx/media/media/1.7.0/media-1.7.0.aar
+57e8d93260d18d5b9007c9eed3c64ad159de90c8609ebfc74a347cbd514535a4 androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.aar
+16d77e8c443fa55fe9a6074d00445d520ca5c9f913cefdbf4828356255214e42 androidx/collection/collection/1.2.0/collection-1.2.0.jar
+2c3e41d1b380f2044d257947a3aa82dabf3ae4b978622745254aa18b6cf89ab0 com/google/guava/guava/33.3.1-android/guava-33.3.1-android.jar
+8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064 com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar
+204b2fc2b0f4e888dc0ef748b58090def1bf4185068d36abbb94841dbc7107a8 com/android/tools/r8/8.9.35/r8-8.9.35.jar

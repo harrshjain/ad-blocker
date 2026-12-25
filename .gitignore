@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+
+# Downloaded public blocklists
+blocklists/
+
+# Results of tv_test.py: what was playing on your TV
+tv-results.jsonl
+
+# Downloads and output of tv_app/build.sh, and the key it signs the app with
+tv_app/libs/
+tv_app/build/
+tv_app/fast-ads.apk
+tv_app/signing.ks

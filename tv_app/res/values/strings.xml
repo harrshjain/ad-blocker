@@ -1,0 +1,14 @@
+<resources>
+    <string name="name">Fast Ads</string>
+    <string name="what">Works in the background, so you can leave this screen.</string>
+    <string name="hotstar">Speed up ads in JioHotstar</string>
+    <string name="about_hotstar">Runs them at 16x speed, without sound and picture.</string>
+    <string name="prime">Leave out ads in Prime Video</string>
+    <string name="about_prime">This uses Android\'s VPN feature, but no VPN server. Android only allows one app at a time to do that, so other VPN apps must be off.</string>
+    <string name="missing">Not working yet: Fast Ads needs notification access. Android asks for that before an app may control what another app plays. Fast Ads doesn\'t read your notifications.</string>
+    <string name="allow">Open settings</string>
+    <string name="stuck">Fast Ads: Hotstar is stuck at the speed of the last ad. Press Back and open the movie again.</string>
+    <string name="other_vpn">Fast Ads: another VPN app has taken over, so Prime Video shows ads again. You can turn this back on in Fast Ads.</string>
+    <string name="restart">Fast Ads: Android doesn\'t let us connect to Prime Video\'s servers yet, so it still shows ads. Restart the TV once.</string>
+    <string name="no_settings_page">This TV has no settings page for notification access. Allow it from a computer instead:\nadb shell cmd notification allow_listener app.fastads/.AdService</string>
+</resources>

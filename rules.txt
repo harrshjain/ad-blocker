@@ -1,0 +1,20 @@
+# Names to block, one per line. Subdomains are blocked too.
+# Put @@ in front of a name to always allow it. Restart the blocker after a change.
+
+# Prime Video's ad servers. Blocking them doesn't remove the ads, because Prime Video then
+# loads them from a backup server, avoddashs3ww-a.akamaihd.net. If that one is blocked too,
+# movies stop with an error after about 45 seconds.
+vod-dash-pv.amazon.fastly-edge.com
+vod-dash-pv-ta.amazon.fastly-edge.com
+a140vod-dash-pv-ta-amazon.akamaized.net
+
+# Prime Video doesn't play without these
+@@avoddashs3ww-a.akamaihd.net
+@@aiv-delivery.net
+@@pv-cdn.net
+@@aiv-cdn.net
+
+# JioHotstar: the ads in movies and shows. Allowed on purpose, because Hotstar can
+# lock an account for about a day when ads are blocked (error NM-1001_429).
+# Keep this line: AdGuard's list blocks the name. Fast Ads takes care of these ads.
+@@hesads.akamaized.net
