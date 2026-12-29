@@ -91,7 +91,8 @@ The last line gives Fast Ads notification access. Android asks for that before a
 1. On the TV, open **Fast Ads**. If you don't see it with your apps, go to **Settings > Apps > See all apps > Fast Ads > Open**.
 2. **Speed up ads in JioHotstar** is already on. Turn it off if you don't want to risk your account (see the warning above).
 3. Turn on **Leave out ads in Prime Video**. You only see this switch if Prime Video is installed. Android asks whether Fast Ads may set up a VPN connection. Choose **OK**. There is no VPN server behind it: [this is what it does](#what-fast-ads-can-see).
-4. Turn **USB debugging** off again in the developer options.
+4. Close Prime Video completely once: **Settings > Apps > See all apps > Prime Video > Force stop**. If it was already open, its old connections would go around Fast Ads.
+5. Turn **USB debugging** off again in the developer options.
 
 That's it. Fast Ads works in the background from now on, also after the TV restarts.
 
@@ -114,7 +115,7 @@ In India and some other countries, Google Play Protect may refuse the installati
 
 **Prime Video**
 
-- Movies start without an ad and play on past the breaks.
+- Movies start without an ad and play on past the breaks. A clip of about 5 seconds may still come first.
 - When you come back to a movie, it may start up to three minutes earlier than where you stopped.
 - Android allows only one VPN app at a time. While Fast Ads is on for Prime Video, others such as Tailscale or NordVPN have to be off on the TV.
 
@@ -132,11 +133,11 @@ In India and some other countries, Google Play Protect may refuse the installati
 | `INSTALL_FAILED_OLDER_SDK` | The TV has Android 9 or older. Fast Ads needs Android 10. |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The TV has a self-built version of Fast Ads. Run `adb uninstall app.fastads`, then install again. |
 | Fast Ads says it needs notification access | Run the last line of [step 3](#3-install-fast-ads) again. Some TVs with Android 10 and very little memory don't give this access to any app. Fast Ads can't work on them. |
-| Prime Video shows ads | Open Fast Ads and check its switch. It goes off when another VPN app takes over, and it can go off if the TV loses power soon after the setup. If it's on, please [report it](#report-a-problem). Your TV may ask for its ads a little differently. |
+| Prime Video shows ads | [Update Fast Ads](#update-or-remove-it) first. Prime Video changed how it gets its ads at the end of December 2026, and version 3.3 can't stop them anymore. Then open Fast Ads and check its switch. It goes off when another VPN app takes over, and it can go off if the TV loses power soon after the setup. If it's on, close Prime Video completely, as in [step 4](#4-turn-it-on). If you still see ads, please [report it](#report-a-problem). Your TV may ask for its ads a little differently. |
 | A Prime Video movie doesn't start | Try again. After three failed starts in a row, Fast Ads lets the ads through. If it only works with the switch off, please [report it](#report-a-problem). |
 | After an ad in JioHotstar, the movie runs too fast or has no sound | Press **Back** on the remote and open the movie again. |
 | JioHotstar reports unusual activity | Turn off **Speed up ads in JioHotstar**, and wait a day. |
-| Another VPN app starts with the TV and takes over | Run `adb shell settings put secure always_on_vpn_app app.fastads` and restart the TV from its settings. `adb shell settings delete secure always_on_vpn_app` undoes that. |
+| Another VPN app starts with the TV and takes over | Run `adb shell settings put secure always_on_vpn_app app.fastads` and restart the TV from its settings. `adb shell settings delete secure always_on_vpn_app` undoes that. Until then, no other VPN app can connect, and the TV doesn't say why. |
 
 ### Report a problem
 
@@ -156,7 +157,7 @@ The log has times, positions, sizes and the names of Prime Video's servers. It h
 
 ## Update or remove it
 
-**Update:** download the new version and run `adb install -r fast-ads.apk` again. Your settings stay. To hear about new versions, choose **Watch > Custom > Releases** at the top of this page.
+**Update:** download the [new version](https://github.com/harrshjain/ad-blocker/releases/latest/download/fast-ads.apk), turn **USB debugging** on again, [connect](#2-connect-the-computer-to-the-tv) and run `adb install -r fast-ads.apk`. Your settings stay. Then close Prime Video completely, as in [step 4](#4-turn-it-on). To hear about new versions, choose **Watch > Custom > Releases** at the top of this page.
 
 **Remove:** on the TV, open **Settings > Apps > See all apps > Fast Ads** and choose **Uninstall**.
 
@@ -165,7 +166,7 @@ The log has times, positions, sizes and the names of Prime Video's servers. It h
 Fast Ads asks for two strong permissions, so here is what it does with them. It has no server and sends nothing about you to anyone.
 
 - **Notification access** lets it follow and control the players of JioHotstar and Prime Video. It ignores the notifications themselves.
-- **The VPN permission** lets it stand between Prime Video and the servers that hand out the ads. Before each break, Prime Video asks for a list of ads. Fast Ads recognizes that request by its size and refuses it, and Prime Video plays on. These connections are encrypted, so Fast Ads can't read them. It only sees which servers Prime Video uses and how large each request is. The movies themselves and all other apps don't pass through it.
+- **The VPN permission** lets it stand between Prime Video and the servers that hand out the ads. Before each break, Prime Video asks for a list of ads. Fast Ads recognizes the list by its size and ends the connection before Prime Video has all of it, and Prime Video plays on. These connections are encrypted, so Fast Ads can't read them. It only sees which servers Prime Video uses and how large each request and its answer is. The movies themselves and all other apps don't pass through it.
 
 You can check all of this in the [source code](tv_app/src/app/fastads). [DEVELOPMENT.md](DEVELOPMENT.md) explains how it works, how to build and test it, and what else is in this repository.
 

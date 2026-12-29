@@ -7,8 +7,8 @@ import android.media.session.PlaybackState;
  * build.sh can test it.
  *
  * <p>Before a movie and before every ad break, Prime Video asks its servers for a list of ads. If it
- * doesn't get one, it leaves the ads out. {@link Relay} recognizes these requests by their size, and
- * normally it refuses them all. But Prime Video may change one day, so there are two exceptions:
+ * doesn't get one, it leaves the ads out. {@link Relay} recognizes the lists by their size, and
+ * normally none gets through. But Prime Video may change one day, so there are two exceptions:
  *
  * <ul>
  *   <li>If several movies in a row don't start, or one doesn't move on, Prime Video gets everything

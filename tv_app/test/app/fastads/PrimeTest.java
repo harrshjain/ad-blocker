@@ -23,9 +23,14 @@ import java.util.concurrent.Future;
 public final class PrimeTest {
     private static final int PRIME_PORT = 443;
     private static final int OUR_PORT = 40_123;
+    private static final int SETTINGS = 71; // bytes that a server sends in HTTP/2 before it answers
     private static final Random random = new Random(1);
 
     public static void main(String[] args) throws Exception {
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            error.printStackTrace();
+            System.exit(1); // because other threads may still be waiting for something
+        });
         for (int i = 0; i < 20_000; i++) {
             testLookup();
             testConnectionPackets();
@@ -38,6 +43,8 @@ public final class PrimeTest {
         }
         testRequests();
         testRefusedLists();
+        testRealConnections();
+        testEnd();
         testRelay();
         System.out.println("Prime Video: packets, timing and connections are right");
     }
@@ -355,32 +362,48 @@ public final class PrimeTest {
 
     // Requests for lists of ads
 
-    /** Encrypted pieces of random sizes, which arrive in random parts. */
-    private static void testRequests() {
+    /**
+     * Encrypted pieces of random sizes, which arrive in random parts. Prime Video's connections start
+     * with 517 or 535 bytes, then 6 and 58 or 74, and with HTTP/2 also 86.
+     */
+    private static void testRequests() throws IOException {
         for (int i = 0; i < 20_000; i++) {
             ByteArrayOutputStream sent = new ByteArrayOutputStream();
-            List<Integer> right = new ArrayList<>(); // where the front of a list request ends
-            for (int pieces = random.nextInt(6); pieces >= 0; pieces--) {
+            boolean http2 = random.nextInt(4) == 0;
+            if (http2 || random.nextBoolean()) {
+                sent.writeBytes(piece(22, random.nextBoolean() ? 512 : 530));
+                sent.writeBytes(piece(20, 1));
+                sent.writeBytes(piece(23, random.nextBoolean() ? 53 : 69));
+            }
+            if (http2) {
+                sent.writeBytes(piece(23, 81));
+            }
+            int list = Integer.MAX_VALUE; // where the front of the first request for a list ends
+            for (int pieces = http2 ? 0 : random.nextInt(6); pieces >= 0; pieces--) {
                 int type = 20 + random.nextInt(4);
-                int size = random.nextInt(4) == 0 ? random.nextInt(17_000)
-                        : Relay.Requests.SMALLEST - 3 + random.nextInt(
-                                Relay.Requests.LARGEST - Relay.Requests.SMALLEST + 7);
+                int size = random.nextInt(4) == 0 ? 400 + random.nextInt(16_000)
+                        : Relay.Lists.SMALLEST - 3 + random.nextInt(
+                                Relay.Lists.LARGEST - Relay.Lists.SMALLEST + 7);
                 sent.writeBytes(piece(type, size));
-                if (type == 23 && size >= Relay.Requests.SMALLEST && size <= Relay.Requests.LARGEST) {
-                    right.add(sent.size() - size);
+                if (!http2 && type == 23 && size >= Relay.Lists.SMALLEST
+                        && size <= Relay.Lists.LARGEST) {
+                    list = Math.min(list, sent.size() - size);
                 }
             }
-            Relay.Requests requests = new Relay.Requests();
+            boolean may = random.nextInt(4) == 0;
+            Relay.Lists lists = new Relay.Lists(() -> may);
+            ByteArrayOutputStream passed = new ByteArrayOutputStream();
             byte[] all = sent.toByteArray();
             int most = 1 + random.nextInt(random.nextBoolean() ? 10 : 5000);
-            for (int at = 0; at < all.length; ) {
+            boolean gone = false;
+            for (int at = 0; at < all.length && !gone; ) {
                 int length = Math.min(1 + random.nextInt(most), all.length - at);
-                int from = at;
+                gone = !lists.passRequests(Arrays.copyOfRange(all, at, at + length), length, passed);
                 at += length;
-                int to = at;
-                check(requests.askForAds(Arrays.copyOfRange(all, from, to), length)
-                        == right.stream().anyMatch(end -> end > from && end <= to));
+                check(gone == (!may && at >= list));
+                check(passed.size() == at || gone && passed.size() < list);
             }
+            check(Arrays.equals(passed.toByteArray(), Arrays.copyOf(all, passed.size())));
         }
     }
 
@@ -399,10 +422,28 @@ public final class PrimeTest {
         ServerSocket real = new ServerSocket(0, 100, here);
         ServerSocket door = new ServerSocket(0, 100, here);
         List<String> log = Collections.synchronizedList(new ArrayList<>());
-        Relay relay = new Relay(door, Relay.Access.NO_LISTS, new Relay.Outside() {
+        Relay relay = relay(door, real, log);
+        int[] others = {831, 1099, 1219, 1647, 2467, 6806, 16_401};
+        for (int i = 0; i < 50; i++) {
+            check(!getsThrough(door, real, 2467, i % 2 == 0 ? 1168 : 1174)); // for a movie or a break
+            check(getsThrough(door, real, 2467, others[i % others.length]));
+            check(getsThrough(door, real, 81, i % 2 == 0 ? 708 : 1174)); // the answer tells, in HTTP/2
+        }
+        check(log.equals(Collections.nCopies(50, "Prime Video doesn't get a list of ads")));
+        relay.setAccess(Relay.Access.ALL);
+        check(getsThrough(door, real, 2467, 1168));
+        check(log.size() == 51);
+        relay.setAccess(Relay.Access.NO_LISTS);
+        check(!getsThrough(door, real, 2467, 1168));
+        relay.close();
+        real.close();
+    }
+
+    private static Relay relay(ServerSocket door, ServerSocket real, List<String> log) {
+        return new Relay(door, Relay.Access.NO_LISTS, new Relay.Outside() {
             @Override
             public Socket connect(InetAddress from) throws IOException {
-                return new Socket(here, real.getLocalPort());
+                return new Socket(door.getInetAddress(), real.getLocalPort());
             }
 
             @Override
@@ -413,27 +454,14 @@ public final class PrimeTest {
             @Override
             public void debug(String line) {}
         });
-        int[] others = {831, 1099, 1219, 1647, 2467, 6806, 16_401};
-        for (int i = 0; i < 50; i++) {
-            check(!getsThrough(door, real, i % 2 == 0 ? 1168 : 1174)); // for a movie or a break
-            check(getsThrough(door, real, others[i % others.length]));
-        }
-        check(log.equals(Collections.nCopies(50, "Prime Video doesn't get a list of ads")));
-        relay.setAccess(Relay.Access.ALL);
-        check(getsThrough(door, real, 1168));
-        check(log.size() == 51);
-        relay.setAccess(Relay.Access.NO_LISTS);
-        check(!getsThrough(door, real, 1168));
-        relay.close();
-        real.close();
     }
 
-    /** Sends one request after a normal one, and returns whether the server got it. */
-    private static boolean getsThrough(ServerSocket door, ServerSocket real, int size)
+    /** Sends one request after something else, and returns whether the server got it. */
+    private static boolean getsThrough(ServerSocket door, ServerSocket real, int before, int size)
             throws Exception {
         try (Socket prime = new Socket(door.getInetAddress(), door.getLocalPort());
                 Socket server = real.accept()) {
-            byte[] first = piece(23, 2467);
+            byte[] first = piece(23, before);
             prime.getOutputStream().write(first);
             check(Arrays.equals(first, server.getInputStream().readNBytes(first.length)));
             server.getOutputStream().write(1);
@@ -449,6 +477,223 @@ public final class PrimeTest {
         }
     }
 
+    /**
+     * What Prime Video and its server did on December 29, in HTTP/2. For each request: when it was
+     * sent, its size, how long the answer took, and the answer's size. The last number says which
+     * request gets no answer, because that's a list with ads, or -1.
+     */
+    private static void testRealConnections() throws Exception {
+        Object[][] connections = {
+            // The start of a movie: with an ad of 20 seconds, and twice without one
+            {new int[][] {{0, 1880, 160, 855}, {300, 6455, 160, 35_046}, {740, 698, 273, 3958}}, 2},
+            {new int[][] {{0, 1581, 250, 797}, {300, 6541, 200, 35_319}, {800, 678, 625, 524},
+                    {1650, 6241, 230, 1528}}, -1},
+            {new int[][] {{0, 1831, 200, 7835}, {250, 6069, 90, 21_308}, {630, 698, 626, 523},
+                    {1550, 1662, 210, 1769}, {1551, 1690, 480, 27_155}}, -1},
+            // The same while something else is on its way, too, first with an ad of 20 seconds
+            {new int[][] {{0, 1911, 444, 28_339}, {340, 705, 208, 5068}}, 1},
+            {new int[][] {{0, 1885, 340, 17_197}, {1061, 701, 220, 5681}}, 1},
+            {new int[][] {{0, 1912, 475, 28_356}, {150, 706, 608, 580}, {1225, 7832, 213, 1526}}, -1},
+            {new int[][] {{0, 1910, 450, 28_639}, {441, 707, 623, 603}, {1600, 5624, 220, 1525}}, -1},
+            // If it had been a list with ads, and if that had been faster than the rest
+            {new int[][] {{0, 1912, 475, 28_356}, {150, 706, 608, 4102}}, 1},
+            {new int[][] {{0, 1912, 475, 28_356}, {150, 706, 100, 4102}}, 1},
+            // Before a break: with an ad, and without one
+            {new int[][] {{0, 599, 180, 1382}, {400, 708, 446, 4102}}, 1},
+            {new int[][] {{0, 1378, 177, 889}, {500, 722, 396, 584}, {1200, 1095, 14, 1229}}, -1},
+            // On a new connection, after a jump past a break: with two ads, and without any
+            {new int[][] {{0, 868, 493, 5930}}, 0},
+            {new int[][] {{0, 866, 549, 7703}}, 0},
+            {new int[][] {{0, 868, 493, 750}, {900, 1095, 14, 1229}}, -1},
+            // The same with something else before the answer, and with a larger request
+            {new int[][] {{0, 868, 493, 5930}, {250, 1095, 14, 1229}}, 0},
+            {new int[][] {{0, 1200, 493, 5930}}, 0},
+            // An answer that takes so long that the next request doesn't wait for it anymore
+            {new int[][] {{0, 1445, 247, 835}, {370, 703, 2300, 3838}, {450, 1597, 1000, 7590}}, 1},
+            // A break with many ads
+            {new int[][] {{0, 599, 180, 1382}, {400, 708, 446, 20_000}}, 1},
+            // Something else right after a request for a list
+            {new int[][] {{0, 1445, 247, 835}, {370, 6679, 310, 8246}, {750, 703, 222, 603},
+                    {783, 1597, 190, 7590}}, -1},
+            {new int[][] {{0, 1445, 247, 835}, {370, 6679, 310, 8246}, {750, 703, 222, 3838},
+                    {783, 1597, 190, 7590}}, 2},
+            // Something else that's as large as a list, and gets a short answer
+            {new int[][] {{0, 601, 180, 1302}, {546, 1206, 15, 242}}, -1},
+            // Prime Video asks every two minutes whether anything is new
+            {new int[][] {{0, 1396, 10, 305}}, -1},
+            {new int[][] {{0, 2454, 500, 17_028}, {700, 1650, 200, 7495}, {1000, 4664, 250, 5001}}, -1},
+        };
+        InetAddress here = InetAddress.getLoopbackAddress();
+        ExecutorService threads = Executors.newCachedThreadPool();
+        List<Future<?>> all = new ArrayList<>();
+        for (Object[] one : connections) {
+            for (Relay.Access access : List.of(Relay.Access.NO_LISTS, Relay.Access.ALL)) {
+                all.add(threads.submit(() -> {
+                    ServerSocket real = new ServerSocket(0, 100, here);
+                    ServerSocket door = new ServerSocket(0, 100, here);
+                    List<String> log = Collections.synchronizedList(new ArrayList<>());
+                    Relay relay = relay(door, real, log);
+                    if (access == Relay.Access.ALL) {
+                        relay.setAccess(access);
+                    }
+                    replay(door, real, (int[][]) one[0], access == Relay.Access.ALL ? -1 : (int) one[1]);
+                    check(log.equals((int) one[1] < 0 ? List.of() : List.of(access == Relay.Access.ALL
+                            ? "Prime Video gets a list of ads" : "Prime Video doesn't get a list of ads")));
+                    relay.close();
+                    real.close();
+                    return null;
+                }));
+            }
+        }
+        for (Future<?> one : all) {
+            one.get();
+        }
+        threads.shutdown();
+    }
+
+    /** When a connection ends, its requests don't wait for answers anymore. */
+    private static void testEnd() throws Exception {
+        Relay.Lists lists = new Relay.Lists(() -> false);
+        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        for (int size : new int[] {53, 81, 868, 1597}) {
+            data.writeBytes(piece(23, size));
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        long begin = System.nanoTime();
+        Thread ending = new Thread(() -> {
+            try {
+                Thread.sleep(200);
+            } catch (InterruptedException e) {
+                throw new AssertionError(e);
+            }
+            lists.end();
+        });
+        ending.start();
+        check(lists.passRequests(data.toByteArray(), data.size(), out));
+        long millis = (System.nanoTime() - begin) / 1_000_000;
+        check(millis >= 190 && millis < 1500);
+        check(Arrays.equals(data.toByteArray(), out.toByteArray()));
+        ending.join();
+    }
+
+    /** Plays one connection, and checks that everything arrives, except for the list. */
+    private static void replay(ServerSocket door, ServerSocket real, int[][] requests, int list)
+            throws Exception {
+        ExecutorService threads = Executors.newCachedThreadPool();
+        try (Socket prime = new Socket(door.getInetAddress(), door.getLocalPort());
+                Socket server = real.accept()) {
+            List<byte[]> pieces = new ArrayList<>();
+            ByteArrayOutputStream start = new ByteArrayOutputStream();
+            start.writeBytes(piece(22, 512));
+            start.writeBytes(piece(20, 1));
+            start.writeBytes(piece(23, 53));
+            start.writeBytes(piece(23, 81));
+            pieces.add(start.toByteArray());
+            for (int[] request : requests) {
+                pieces.add(piece(23, request[1]));
+            }
+            ByteArrayOutputStream answers = new ByteArrayOutputStream(); // in the order they were sent
+            int[] ends = new int[requests.length]; // where each answer ends in there
+            Future<?> serving = threads.submit(() -> {
+                try {
+                    serve(server, pieces, requests, list, answers, ends, threads);
+                } finally {
+                    server.shutdownOutput(); // so that nobody waits if something went wrong
+                }
+                return null;
+            });
+            Future<byte[]> got = threads.submit(() -> {
+                ByteArrayOutputStream all = new ByteArrayOutputStream();
+                int total = SETTINGS + Arrays.stream(requests).mapToInt(request -> request[3]).sum();
+                isEnded(() -> {
+                    while (all.size() < total) {
+                        int one = prime.getInputStream().read();
+                        if (one < 0) {
+                            return -1;
+                        }
+                        all.write(one);
+                    }
+                    return 0;
+                });
+                return all.toByteArray();
+            });
+            long begin = System.nanoTime();
+            boolean ended = isEnded(() -> {
+                prime.getOutputStream().write(pieces.get(0));
+                for (int i = 0; i < requests.length; i++) {
+                    Thread.sleep(Math.max(0, requests[i][0] - (System.nanoTime() - begin) / 1_000_000));
+                    prime.getOutputStream().write(pieces.get(i + 1));
+                }
+                return 0;
+            });
+            check(!ended || list >= 0);
+            byte[] all = got.get();
+            if (list < 0) {
+                serving.get();
+                check(Arrays.equals(all, answers.toByteArray()));
+                int last = Arrays.stream(requests).mapToInt(request -> request[0] + request[2]).max().getAsInt();
+                check((System.nanoTime() - begin) / 1_000_000 < last + 1500); // nobody waited for long
+            } else {
+                byte[] full;
+                synchronized (answers) {
+                    full = answers.toByteArray();
+                }
+                int before = SETTINGS; // where the list starts
+                for (int i = 0; i < requests.length; i++) {
+                    if (i != list && ends[i] > 0 && ends[i] < ends[list]) {
+                        before = Math.max(before, ends[i]);
+                    }
+                }
+                check(ends[list] - before == requests[list][3]);
+                check(all.length >= before && all.length <= before + Relay.Lists.WITHOUT_ADS);
+                check(Arrays.equals(all, Arrays.copyOf(full, all.length)));
+                for (int i = 0; i < list; i++) {
+                    check(ends[i] <= before && ends[i] > 0); // all the others came first
+                }
+            }
+        } finally {
+            threads.shutdown();
+        }
+    }
+
+    /** Reads what Prime Video sends, and answers it after the time that the real server took. */
+    private static void serve(Socket server, List<byte[]> pieces, int[][] requests, int list,
+            ByteArrayOutputStream answers, int[] ends, ExecutorService threads) throws Exception {
+        InputStream in = server.getInputStream();
+        check(Arrays.equals(pieces.get(0), in.readNBytes(pieces.get(0).length)));
+        List<Future<?>> answering = new ArrayList<>();
+        for (int i = 0; i < requests.length; i++) {
+            byte[] request = pieces.get(i + 1);
+            if (!Arrays.equals(request, in.readNBytes(request.length))) {
+                check(i > list && list >= 0); // the connection ended before that
+                break;
+            }
+            if (i == 0) {
+                synchronized (answers) {
+                    answers.writeBytes(new byte[SETTINGS]);
+                    server.getOutputStream().write(new byte[SETTINGS]);
+                }
+            }
+            int number = i;
+            answering.add(threads.submit(() -> {
+                Thread.sleep(requests[number][2]);
+                byte[] answer = new byte[requests[number][3]];
+                new Random(number).nextBytes(answer);
+                synchronized (answers) {
+                    answers.writeBytes(answer);
+                    ends[number] = answers.size();
+                    int half = Math.min(1368, answer.length);
+                    server.getOutputStream().write(answer, 0, half);
+                    server.getOutputStream().write(answer, half, answer.length - half);
+                }
+                return null;
+            }));
+        }
+        for (Future<?> one : answering) {
+            one.get();
+        }
+    }
+
     // Connections
 
     private static void testRelay() throws Exception {
@@ -456,18 +701,7 @@ public final class PrimeTest {
         ServerSocket real = new ServerSocket(0, 100, here);
         ServerSocket door = new ServerSocket(0, 100, here);
         ExecutorService threads = Executors.newCachedThreadPool();
-        Relay relay = new Relay(door, Relay.Access.NO_LISTS, new Relay.Outside() {
-            @Override
-            public Socket connect(InetAddress from) throws IOException {
-                return new Socket(here, real.getLocalPort());
-            }
-
-            @Override
-            public void log(String line) {}
-
-            @Override
-            public void debug(String line) {}
-        });
+        Relay relay = relay(door, real, new ArrayList<>());
         InetSocketAddress address = new InetSocketAddress(here, door.getLocalPort());
 
         // Many connections at once, with lots of data in both directions.

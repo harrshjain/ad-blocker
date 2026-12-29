@@ -33,9 +33,9 @@ import java.util.Set;
  * only sends Prime Video's name lookups here, and its connections to the addresses below. For the
  * servers with the lists, a lookup gets one of these addresses as an answer. So Prime Video connects
  * to our {@link Relay}, which connects to the real server and passes everything on. It's encrypted,
- * so we can't read it, but we see how large each request is, and we can end a connection at any
- * moment. All other lookups get their normal answer, and everything else, such as the movies, doesn't
- * come past here at all.
+ * so we can't read it, but we see how large each request and its answer is, and we can end a
+ * connection at any moment. All other lookups get their normal answer, and everything else, such as
+ * the movies and the ads, doesn't come past here at all.
  *
  * <p>Just blocking the names isn't enough: Prime Video keeps using a connection that it already has,
  * and it remembers for a minute that a name was blocked, so the next movie wouldn't start.
@@ -44,7 +44,7 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
     static final String PRIME = "com.amazon.amazonvideo.livingroom";
     private static final String TAG = AdService.TAG;
 
-    /** The names of the servers with the lists end like this. There are at least four. */
+    /** The names of the servers with the lists end like this. There are at least eight. */
     private static final String SERVERS = ".api.amazonvideo.com";
 
     /** They only take encrypted connections, on this port. */
@@ -267,6 +267,8 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
             reply(lookup.address(Packets.address(NET + number(lookup.name))));
             return;
         }
+        // The first part of the name can be different for each movie, so it stays out of the log.
+        debug("Prime Video looks up " + lookup.name.substring(lookup.name.indexOf('.') + 1));
         Network network = network();
         if (network == null) {
             reply(lookup.failed());

@@ -33,18 +33,31 @@ The app doesn't change the Hotstar app. It connects to its player, Google's medi
 
 ### Prime Video
 
-Before a movie and shortly before every break, Prime Video asks one of Amazon's servers for a list of ads. If it gets no answer, it plays on without them. Fast Ads recognizes these requests by their size and refuses them. Everything else gets through, because Prime Video needs the same server to start a movie and to remember where you stopped.
+Before a movie and shortly before every break, Prime Video asks one of Amazon's servers for a list of ads. If it can't get one, it plays on without them. Fast Ads recognizes the lists by their size and stops them. Everything else gets through, because Prime Video needs the same server to start a movie and to remember where you stopped.
 
 The app uses Android's VPN feature for this, without a VPN server. It only gets Prime Video's name lookups and its encrypted connections to those servers. `PrimeGate.java` and `Relay.java` pass them on, and `PrimeLogic.java` decides what gets through:
 
 - If there is a break in the middle of a movie, its list wasn't recognized. Then Fast Ads cuts Prime Video off from these servers completely while a movie runs, until the TV restarts. The movie itself comes from others. That removes the breaks as well, but then Prime Video can't remember where you stopped.
 - If three movies in a row don't start, Fast Ads lets the next one have its ads, in case Prime Video can't start without them anymore.
 
-With Prime Video 6.24.15 on the Sony, the request for a list had 1,173 to 1,179 bytes, and the closest others 1,104 and 1,224. Fast Ads refuses everything from 1,140 to 1,212 bytes. If a TV still shows ads, these sizes are the first thing to look at: with the log set to `DEBUG`, `connection 2 192.0.2.17 sends 1175` is such a request. The limits are at the end of `Relay.java`, without the 5 bytes in front of each request.
+How it recognizes a list depends on the connection. These are the sizes with Prime Video 6.24.15 on the Sony:
 
-On December 25, 2026, this left out the ad before a movie and a break in the middle. The movie started after 7 seconds instead of 18 to 27. It continued where it had stopped, give or take three minutes. An earlier version that always cut Prime Video off completely left out the breaks in two more movies, but then one of them started from the beginning again. Still open: whether the next episode starts by itself.
+- **HTTP/2**, since the end of December 2026: the request has 683 to 727 bytes, or 871 to 873 if it's the first one on a connection. Others can have a similar size, so the answer decides. Without ads it had up to 753 bytes, with ads at least 3,838. When it gets longer than 2,000 bytes, Fast Ads ends the connection. Many requests share such a connection, so one that may be for a list travels alone: it waits until the others have their answers, and the next ones wait for its own.
+- **HTTP/1.1**, a few days earlier: the request had 1,173 to 1,179 bytes, and the closest others 1,104 and 1,224. Fast Ads refuses everything from 1,140 to 1,212 bytes, so the server never gets it.
 
-Blocking the ads themselves doesn't work. Prime Video first tries a backup server, and if that one is blocked too, the movie stops with an error after about 45 seconds.
+If a TV still shows ads, these sizes are the first thing to look at. With the log set to `DEBUG`, `connection 14 192.0.2.18 sends 705` and then `connection 14 192.0.2.18 gets 4995` is a list with ads. The limits are at the end of `Relay.java`, without the 5 bytes in front of each request.
+
+What this did on the Sony:
+
+- On December 29, 2026, version 3.6 left out the ads before three episodes and in a break. Prime Video asked three times for each first list and twice for the one of the break, and then played on.
+- On December 25, version 3.2 did the same over HTTP/1.1. The movie started after 7 seconds instead of 18 to 27, and it continued where it had stopped, give or take three minutes. An earlier version that always cut Prime Video off completely left out the breaks in two more movies, but then one of them started from the beginning again.
+- Still open: whether the next episode starts by itself.
+
+What doesn't work:
+
+- **Blocking the ads themselves:** Prime Video first tries a backup server, and if that one is blocked too, the movie stops with an error after about 45 seconds.
+- **Blocking `ters-….aiv-delivery.net`:** these servers only get reports about the ads that were played.
+- **Letting a lookup fail:** Prime Video then finds the address in another way, and goes around Fast Ads for all its servers until it's closed completely.
 
 ## DNS blocker
 
