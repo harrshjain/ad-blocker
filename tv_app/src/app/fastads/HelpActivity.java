@@ -1,6 +1,5 @@
 package app.fastads;
 
-import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -9,7 +8,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 /** Answers for the most likely questions. The answer follows the remote, so nothing has to be opened. */
-public final class HelpActivity extends Activity {
+public final class HelpActivity extends Page {
     private static final int[][] TOPICS = {
         {R.string.help_ads, R.string.help_ads_text},
         {R.string.help_start, R.string.help_start_text},

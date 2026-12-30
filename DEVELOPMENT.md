@@ -115,8 +115,8 @@ On the Sony, the page opened in 0.9 to 1.0 seconds on December 30, 2026, and too
 
 - **Internet:** if an app only asks for `INTERNET` in an update, it stays offline on Android 10 until the TV restarts.
 - **Pictures:** if `ImageDecoder` scales and crops a picture at once, a part of it stays empty on Android 10.
-- **The menu button:** when it's pressed for the second time, Android opens a menu of its own for the app. It's empty, so you don't see it, but it catches all other buttons. The page has to handle this button itself.
-- **The focus:** Android's listener for it (`OnGlobalFocusChangeListener`) is silent until the page is on the screen. The first film gets the focus before that, so `Page.java` finds out in another way.
+- **The menu button:** when it's pressed for the second time, Android 10 opens a menu of its own for the app. It's empty, so you don't see it, but it catches all other buttons. Nonstop Home uses this button for its own menu, and Nonstop tells Android that it has none (`Page.java` in `tv_app`).
+- **The focus:** Android's listener for it (`OnGlobalFocusChangeListener`) is silent until the page is on the screen. The first film gets the focus before that, so `Page.java` in `tv_home` finds out in another way.
 
 ## DNS blocker
 

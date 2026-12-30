@@ -1,6 +1,5 @@
 package app.fastads;
 
-import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
@@ -35,7 +34,7 @@ import java.util.Set;
  * The app's main screen: a switch for each app, and before that the steps to set it up. The line at
  * the top shows whether ads get through.
  */
-public final class MainActivity extends Activity
+public final class MainActivity extends Page
         implements SharedPreferences.OnSharedPreferenceChangeListener {
     /** Setting: whether this screen was open since the app has its new name. */
     private static final String KNOWS_NAME = "knowsName";
