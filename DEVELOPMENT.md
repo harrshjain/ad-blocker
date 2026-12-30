@@ -1,25 +1,25 @@
 # Development
 
-How Fast Ads works, how to build and test it, and what else is in this repository. If you only want to use it, the [README](README.md) is all you need.
+How Nonstop works, how to build and test it, and what else is in this repository. If you only want to use it, the [README](README.md) is all you need.
 
-- `tv_app` is Fast Ads, the app for the TV.
-- `tv_test.py` and `tv_helper` check whether an app lets ads be sped up or skipped from outside. That decides which apps Fast Ads could support next.
-- `dns_blocker.py` and `rules.txt` stop apps from reaching ad servers, for all your devices and from a computer that is always on. Fast Ads doesn't need them.
+- `tv_app` is Nonstop, the app for the TV. Until version 3.6, it was called Fast Ads, and its package still is `app.fastads`. Android only takes it for an update if that stays the same.
+- `tv_test.py` and `tv_helper` check whether an app lets ads be sped up or skipped from outside. That decides which apps Nonstop could support next.
+- `dns_blocker.py` and `rules.txt` stop apps from reaching ad servers, for all your devices and from a computer that is always on. Nonstop doesn't need them.
 
-## Build Fast Ads
+## Build Nonstop
 
 You need a JDK (17 or newer) and the Android SDK with platform 34 and build tools 34.0.0.
 
 ```sh
 ANDROID_HOME=/path/to/android/sdk ./tv_app/build.sh
-adb install -r tv_app/fast-ads.apk
+adb install -r tv_app/nonstop.apk
 ```
 
 The first build downloads the libraries and the build tool in `tv_app/libs.txt` (about 23 MB). It also creates `tv_app/signing.ks`, the key that your app is signed with. A TV only accepts an update with the same key. So keep that file, and before you install your own build over the one from the releases, run `adb uninstall app.fastads`.
 
 `tv_app/build.sh` first tests the app without a TV. Among other things, it plays thousands of ad breaks against a simulated Hotstar, and stops if a movie would be disturbed for long.
 
-To see what the app does on the TV, run `adb logcat -s FastAds`. For all the details, run `adb shell setprop log.tag.FastAds DEBUG` first. That lasts until the TV restarts.
+To see what the app does on the TV, run `adb logcat -s Nonstop`. For all the details, run `adb shell setprop log.tag.Nonstop DEBUG` first. That lasts until the TV restarts.
 
 ## How it works
 
@@ -27,29 +27,32 @@ To see what the app does on the TV, run `adb logcat -s FastAds`. For all the det
 
 The app doesn't change the Hotstar app. It connects to its player, Google's media3, and switches the ads' sound and picture off. With nothing left to decode, the player can run them at any speed. This is in `AdRunner.java`.
 
-- Every ad still plays to its end, only much sooner. The last 1.5 seconds of a break run normally, so the movie has time to load. On a Sony TV from 2019, a break with 70 seconds of ads took 10.
+- Every ad still plays to its end, only much sooner. The last 1.5 seconds of a break run normally, so the movie has time to load. On a Sony TV from 2019, two breaks with 70 seconds of ads took 10 and 5.5.
+- Meanwhile the picture stands still, so a small note says that the ads are being skipped (`Note.java`).
+- If the TV reacts late, the movie can start at high speed for a moment. Then the app jumps back to where it stopped. On the Sony, it was once 0.7 seconds ahead.
 - If Hotstar refuses the connection, for example after an update, the app mutes the ads and plays them at up to 8x with Android's media controls. On the Sony that is about 5x: a break of 80 seconds took 19. This is in `AdLogic.java`.
 - If a movie ever races after an ad, the app notices, mostly within 10 seconds, and puts it back. If it can't, it pauses the movie and shows a message.
 
 ### Prime Video
 
-Before a movie and shortly before every break, Prime Video asks one of Amazon's servers for a list of ads. If it can't get one, it plays on without them. Fast Ads recognizes the lists by their size and stops them. Everything else gets through, because Prime Video needs the same server to start a movie and to remember where you stopped.
+Before a movie and shortly before every break, Prime Video asks one of Amazon's servers for a list of ads. If it can't get one, it plays on without them. Nonstop recognizes the lists by their size and stops them. Everything else gets through, because Prime Video needs the same server to start a movie and to remember where you stopped.
 
 The app uses Android's VPN feature for this, without a VPN server. It only gets Prime Video's name lookups and its encrypted connections to those servers. `PrimeGate.java` and `Relay.java` pass them on, and `PrimeLogic.java` decides what gets through:
 
-- If there is a break in the middle of a movie, its list wasn't recognized. Then Fast Ads cuts Prime Video off from these servers completely while a movie runs, until the TV restarts. The movie itself comes from others. That removes the breaks as well, but then Prime Video can't remember where you stopped.
-- If three movies in a row don't start, Fast Ads lets the next one have its ads, in case Prime Video can't start without them anymore.
+- If there is a break in the middle of a movie, its list wasn't recognized. Then Nonstop cuts Prime Video off from these servers completely while a movie runs, until the TV restarts. The movie itself comes from others. That removes the breaks as well, but then Prime Video can't remember where you stopped.
+- If three movies in a row don't start, Nonstop lets the next one have its ads, in case Prime Video can't start without them anymore.
 
 How it recognizes a list depends on the connection. These are the sizes with Prime Video 6.24.15 on the Sony:
 
-- **HTTP/2**, since the end of December 2026: the request has 683 to 727 bytes, or 871 to 873 if it's the first one on a connection. Others can have a similar size, so the answer decides. Without ads it had up to 753 bytes, with ads at least 3,838. When it gets longer than 2,000 bytes, Fast Ads ends the connection. Many requests share such a connection, so one that may be for a list travels alone: it waits until the others have their answers, and the next ones wait for its own.
-- **HTTP/1.1**, a few days earlier: the request had 1,173 to 1,179 bytes, and the closest others 1,104 and 1,224. Fast Ads refuses everything from 1,140 to 1,212 bytes, so the server never gets it.
+- **HTTP/2**, since the end of December 2026: the request has 683 to 727 bytes, or 863 to 873 if it's the first one on a connection. Others can have a similar size, so the answer decides. Without ads it had up to 753 bytes, with ads at least 3,838. When it gets longer than 2,000 bytes, Nonstop ends the connection. Many requests share such a connection, so one that may be for a list travels alone: it waits until the others have their answers, and the next ones wait for its own.
+- **HTTP/1.1**, a few days earlier: the request had 1,173 to 1,179 bytes, and the closest others 1,104 and 1,224. Nonstop refuses everything from 1,140 to 1,212 bytes, so the server never gets it.
 
 If a TV still shows ads, these sizes are the first thing to look at. With the log set to `DEBUG`, `connection 14 192.0.2.18 sends 705` and then `connection 14 192.0.2.18 gets 4995` is a list with ads. The limits are at the end of `Relay.java`, without the 5 bytes in front of each request.
 
 What this did on the Sony:
 
-- On December 29, 2026, version 3.6 left out the ads before three episodes and in a break. Prime Video asked three times for each first list and twice for the one of the break, and then played on.
+- On December 30, 2026, version 4.0 left out the ads before a movie and in a break. Prime Video asked seven times for the first lists and twice for the one of the break, and the movie ran on without a stop.
+- On December 29, version 3.6 left out the ads before three episodes and in a break. Prime Video asked three times for each first list and twice for the one of the break, and then played on.
 - On December 25, version 3.2 did the same over HTTP/1.1. The movie started after 7 seconds instead of 18 to 27, and it continued where it had stopped, give or take three minutes. An earlier version that always cut Prime Video off completely left out the breaks in two more movies, but then one of them started from the beginning again.
 - Still open: whether the next episode starts by itself.
 
@@ -57,7 +60,14 @@ What doesn't work:
 
 - **Blocking the ads themselves:** Prime Video first tries a backup server, and if that one is blocked too, the movie stops with an error after about 45 seconds.
 - **Blocking `ters-….aiv-delivery.net`:** these servers only get reports about the ads that were played.
-- **Letting a lookup fail:** Prime Video then finds the address in another way, and goes around Fast Ads for all its servers until it's closed completely.
+- **Letting a lookup fail:** Prime Video then finds the address in another way, and goes around Nonstop for all its servers until it's closed completely.
+
+### The screen
+
+- The line at the top is the logo and a time line in one (`LineView.java`). It runs on without a gap while the ads are gone, only up to the middle if that's true for one of two apps, and is broken otherwise. `MainActivity.java` decides that from the two switches and from the trouble that `PrimeGate` has last seen, such as another VPN app.
+- The cards count breaks, not ads. If Prime Video doesn't get a list, it asks again, so lists that follow within 15 seconds belong to the same break. For Hotstar, the saved time is how long the ads are minus how long they took.
+- On a TV, the setup opens Android's settings for apps and shows the way from there. If an app opens the page for notification access directly, the remote is stuck there, at least on the simulated Google TV with Android 14.
+- All sizes are for 960 x 540 dp, because every TV has that.
 
 ## DNS blocker
 
@@ -94,7 +104,7 @@ Run it on a device that is always on. If that device is off or asleep, the TV ca
 4. In the Tailscale admin console, open **DNS**, choose **Add nameserver**, then **Custom**, and enter the device's Tailscale address. Turn on **Override DNS servers**. This affects every device on your Tailscale network.
 5. On the TV, open Tailscale, select your avatar, then **App split tunneling**, and tick JioHotstar. Then none of its lookups are filtered.
 
-Tailscale is a VPN app, so it can't run on the TV together with Fast Ads for Prime Video.
+Tailscale is a VPN app, so it can't run on the TV together with Nonstop for Prime Video.
 
 If Prime Video stops playing, start the blocker with `--lists` and nothing after it. Then it only uses `rules.txt`, without AdGuard's list.
 
@@ -104,7 +114,7 @@ It only answers private networks and Tailscale. Each lookup is printed as `ok` o
 
 You need `adb` on your computer and debugging turned on in the TV's developer options (see [steps 1 and 2 of the setup](README.md#1-get-the-computer-ready)), and Python 3.
 
-Turn Fast Ads off before testing Hotstar, because both change its speed. Then play a movie or show and run:
+Turn JioHotstar off in Nonstop before testing it, because both change its speed. Then play a movie or show and run:
 
 ```sh
 python3 tv_test.py TV_ADDRESS movie
@@ -116,7 +126,7 @@ The first time, the TV asks whether to allow your computer. Tick **Always allow*
 python3 tv_test.py TV_ADDRESS ad
 ```
 
-It uses Android's media controls, not the direct connection that Fast Ads has to Hotstar. It asks the app for 8x speed for up to 3 seconds, then goes back to normal and times the picture to make sure. If the app refuses during an ad, it also tries to jump 10 seconds ahead. The result is printed, and the details are added to `tv-results.jsonl` on your computer.
+It uses Android's media controls, not the direct connection that Nonstop has to Hotstar. It asks the app for 8x speed for up to 3 seconds, then goes back to normal and times the picture to make sure. If the app refuses during an ad, it also tries to jump 10 seconds ahead. The result is printed, and the details are added to `tv-results.jsonl` on your computer.
 
 If the picture ever keeps racing, press **Back** on the remote and open the video again.
 

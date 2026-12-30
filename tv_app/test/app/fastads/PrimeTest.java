@@ -18,13 +18,15 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
-/** Tests what Fast Ads does for Prime Video: the packets, the connections, and when to cut them. */
+/** Tests what Nonstop does for Prime Video: the packets, the connections, and when to cut them. */
 public final class PrimeTest {
     private static final int PRIME_PORT = 443;
     private static final int OUR_PORT = 40_123;
     private static final int SETTINGS = 71; // bytes that a server sends in HTTP/2 before it answers
     private static final Random random = new Random(1);
+    private static final AtomicInteger breaksLeftOut = new AtomicInteger();
 
     public static void main(String[] args) throws Exception {
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
@@ -42,6 +44,7 @@ public final class PrimeTest {
             testRandomStates(new Random(i));
         }
         testRequests();
+        testBreaks();
         testRefusedLists();
         testRealConnections();
         testEnd();
@@ -222,6 +225,7 @@ public final class PrimeTest {
         final List<String> changes = new ArrayList<>(); // when it got which access
         long now;
         long wake = Long.MAX_VALUE;
+        int ads; // how often it said that there were ads in the middle of a movie
         Relay.Access access = Relay.Access.NO_LISTS;
 
         void runTo(long time) {
@@ -238,6 +242,11 @@ public final class PrimeTest {
             check(access != nowAccess);
             access = nowAccess;
             changes.add(now + " " + access);
+        }
+
+        @Override
+        public void onAds() {
+            ads++;
         }
 
         @Override
@@ -280,6 +289,7 @@ public final class PrimeTest {
         }
         check(clock.changes.equals(List.of(8511668 + PrimeLogic.STUCK + " ALL",
                 8600819 + PrimeLogic.START + " NOTHING", "9000000 NO_LISTS")));
+        check(clock.ads == 1);
     }
 
     /** Movies that don't start: with an error, without a movie before the user leaves, or both. */
@@ -315,6 +325,7 @@ public final class PrimeTest {
                 check(clock.access == Relay.Access.NO_LISTS);
                 clock.logic.onState(over);
             }
+            check(clock.ads == 0);
         }
     }
 
@@ -417,7 +428,28 @@ public final class PrimeTest {
         return piece;
     }
 
+    /** When Prime Video asked for its lists on December 29, and a random evening. */
+    private static void testBreaks() {
+        Relay.Breaks breaks = new Relay.Breaks();
+        long[] times = {0, 308, 1187, 5206, 6089, 6349, 32_268, 33_191}; // before a movie, and in it
+        int count = 0;
+        for (long time : times) {
+            count += breaks.isNew(time) ? 1 : 0;
+        }
+        check(count == 2);
+        long now = 0;
+        for (int i = 0; i < 1000; i++) {
+            now += 20_000 + random.nextInt(1_000_000);
+            check(breaks.isNew(now));
+            for (int again = random.nextInt(20); again > 0; again--) {
+                now += random.nextInt(5000);
+                check(!breaks.isNew(now));
+            }
+        }
+    }
+
     private static void testRefusedLists() throws Exception {
+        breaksLeftOut.set(0);
         InetAddress here = InetAddress.getLoopbackAddress();
         ServerSocket real = new ServerSocket(0, 100, here);
         ServerSocket door = new ServerSocket(0, 100, here);
@@ -435,6 +467,7 @@ public final class PrimeTest {
         check(log.size() == 51);
         relay.setAccess(Relay.Access.NO_LISTS);
         check(!getsThrough(door, real, 2467, 1168));
+        check(breaksLeftOut.get() == 1); // all within a few seconds
         relay.close();
         real.close();
     }
@@ -444,6 +477,11 @@ public final class PrimeTest {
             @Override
             public Socket connect(InetAddress from) throws IOException {
                 return new Socket(door.getInetAddress(), real.getLocalPort());
+            }
+
+            @Override
+            public void onBreak() {
+                breaksLeftOut.incrementAndGet();
             }
 
             @Override

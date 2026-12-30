@@ -1,0 +1,5 @@
+<!-- The corners of an app's picture, and what shows behind one that is see-through. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#26FFFFFF" />
+    <corners android:radius="9dp" />
+</shape>

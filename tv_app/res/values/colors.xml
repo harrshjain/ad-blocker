@@ -1,0 +1,22 @@
+<resources>
+    <!-- The background, from the top left corner to the edges. -->
+    <color name="glow">#30267C</color>
+    <color name="night">#17113F</color>
+    <color name="deep_night">#0B0922</color>
+
+    <!-- The logo's line, from left to right. -->
+    <color name="teal">#19C6C9</color>
+    <color name="mint">#2BDDAC</color>
+    <color name="lime">#A9F561</color>
+    <color name="yellow">#DDFF66</color>
+
+    <!-- The line where ads get through, and the marks for them, as in video apps. -->
+    <color name="broken">#6A65A0</color>
+    <color name="broken_dark">#4E4888</color>
+    <color name="ad">#FFC73C</color>
+
+    <color name="text">#F7F6FF</color>
+    <color name="soft_text">#CBC8E6</color>
+    <color name="surface">#17FFFFFF</color>
+    <color name="focused_surface">#3B3391</color>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <!-- From Android 12, the system shows the icon on this color while the app starts. -->
+    <style name="App.Start" parent="App">
+        <item name="android:windowSplashScreenBackground">@color/night</item>
+    </style>
+</resources>

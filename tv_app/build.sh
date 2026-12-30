@@ -1,6 +1,6 @@
 #!/bin/sh
 # Tests the ad timing against a simulated Hotstar, and the parts for Prime Video, then builds
-# fast-ads.apk.
+# nonstop.apk.
 # Needs a JDK (17 or newer) and the Android SDK with platform 34 and build tools 34.0.0:
 #   ANDROID_HOME=/path/to/sdk ./build.sh
 # The first time, it downloads the libraries in libs.txt: Google's media3, and what that needs.
@@ -51,14 +51,16 @@ javac -Xlint:-options -source 11 -target 11 -cp "$android:build/libs/*" -d build
 # for encrypted movies, and then the app can't connect to it. The SDK's own d8 is too old for media3.
 java -cp "$d8" com.android.tools.r8.D8 --release --min-api 29 --lib "$android" --output build \
     $(find build/classes -name '*.class') build/libs/*.jar
-(cd build && zip -q app.apk classes*.dex)
-"$tools/zipalign" -f 4 build/app.apk fast-ads.apk
+mkdir build/assets
+cp LICENSE-libraries.txt build/assets
+(cd build && zip -q app.apk classes*.dex assets/*)
+"$tools/zipalign" -f 4 build/app.apk nonstop.apk
 
 # The TV only accepts an update that is signed with the same key, so this file is kept.
 if [ ! -f signing.ks ]; then
     keytool -genkeypair -keystore signing.ks -storepass android -alias fastads \
-        -dname "CN=Fast Ads" -keyalg RSA -keysize 2048 -validity 10000
+        -dname "CN=Nonstop" -keyalg RSA -keysize 2048 -validity 10000
 fi
-"$tools/apksigner" sign --ks signing.ks --ks-pass pass:android fast-ads.apk
-rm -f fast-ads.apk.idsig
-echo "Built $(pwd)/fast-ads.apk"
+"$tools/apksigner" sign --ks signing.ks --ks-pass pass:android nonstop.apk
+rm -f nonstop.apk.idsig
+echo "Built $(pwd)/nonstop.apk"

@@ -1,95 +1,183 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Sizes are for a screen of 960 x 540 dp, which is what every TV has. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:paddingHorizontal="96dp"
-    android:paddingVertical="48dp">
+    android:clipChildren="false">
+
+    <app.fastads.LineView
+        android:id="@+id/line"
+        android:layout_width="match_parent"
+        android:layout_height="208dp"
+        android:importantForAccessibility="no" />
 
     <TextView
+        android:id="@+id/headline"
+        android:accessibilityLiveRegion="polite"
+        style="@style/Headline"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginStart="176dp"
+        android:layout_marginTop="82dp"
+        android:layout_marginEnd="58dp"
+        android:autoSizeMaxTextSize="46sp"
+        android:autoSizeMinTextSize="28sp"
+        android:autoSizeTextType="uniform"
+        android:gravity="center_vertical" />
+
+    <TextView
+        android:id="@+id/subline"
+        android:accessibilityLiveRegion="polite"
+        style="@style/Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="176dp"
+        android:layout_marginTop="180dp"
+        android:layout_marginEnd="58dp" />
+
+    <TextView
+        android:id="@+id/help"
+        style="@style/Button"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/name"
-        android:textColor="@android:color/white"
-        android:textSize="36sp" />
-
-    <TextView
-        android:layout_width="560dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/what"
-        android:textSize="18sp" />
-
-    <LinearLayout
-        android:id="@+id/switches"
-        android:layout_width="560dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="vertical">
-
-        <Switch
-            android:id="@+id/hotstar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:background="@drawable/row"
-            android:minHeight="56dp"
-            android:paddingHorizontal="16dp"
-            android:saveEnabled="false"
-            android:text="@string/hotstar"
-            android:textSize="20sp" />
-
-        <TextView
-            android:id="@+id/about_hotstar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            android:text="@string/about_hotstar"
-            android:textSize="16sp" />
-
-        <Switch
-            android:id="@+id/prime"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/row"
-            android:minHeight="56dp"
-            android:paddingHorizontal="16dp"
-            android:saveEnabled="false"
-            android:text="@string/prime"
-            android:textSize="20sp" />
-
-        <TextView
-            android:id="@+id/about_prime"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            android:text="@string/about_prime"
-            android:textSize="16sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/missing"
-        android:layout_width="560dp"
-        android:layout_height="wrap_content"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
         android:layout_marginTop="28dp"
+        android:layout_marginEnd="58dp"
+        android:minHeight="40dp"
+        android:paddingHorizontal="22dp"
+        android:text="@string/help"
+        android:textSize="16sp" />
+
+    <!-- 1. Before it may work -->
+    <LinearLayout
+        android:id="@+id/setup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="256dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
+        android:paddingHorizontal="58dp"
         android:visibility="gone">
 
         <TextView
-            android:id="@+id/why"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/missing"
-            android:textColor="@android:color/white"
-            android:textSize="18sp" />
-
-        <Button
-            android:id="@+id/allow"
+            style="@style/Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/allow"
-            android:textSize="18sp" />
+            android:text="@string/setup_title" />
+
+        <TextView
+            android:id="@+id/setup_text"
+            style="@style/Body"
+            android:layout_width="720dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/setup_text" />
+
+        <TextView
+            android:id="@+id/setup_path"
+            style="@style/Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/figtree_strong"
+            android:text="@string/setup_path"
+            android:textColor="@color/lime" />
+
+        <TextView
+            android:id="@+id/allow"
+            style="@style/Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/open_settings" />
     </LinearLayout>
-</LinearLayout>
+
+    <!-- 2. The switches -->
+    <LinearLayout
+        android:id="@+id/home"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="250dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingHorizontal="58dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:orientation="horizontal">
+
+            <app.fastads.AppCard
+                android:id="@+id/hotstar"
+                android:layout_width="412dp"
+                android:layout_height="164dp"
+                android:layout_marginEnd="20dp" />
+
+            <app.fastads.AppCard
+                android:id="@+id/prime"
+                android:layout_width="412dp"
+                android:layout_height="164dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/about"
+            android:accessibilityLiveRegion="polite"
+            style="@style/Body"
+            android:layout_width="800dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <!-- 3. After Prime Video was turned on -->
+    <LinearLayout
+        android:id="@+id/last_step"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="256dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingHorizontal="58dp"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/last_step_title" />
+
+        <TextView
+            style="@style/Body"
+            android:layout_width="720dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/last_step_text" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:clipChildren="false"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/close_prime"
+                style="@style/Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/open_prime_page" />
+
+            <TextView
+                android:id="@+id/skip"
+                style="@style/Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/not_open" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

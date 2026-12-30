@@ -46,6 +46,9 @@ final class PrimeLogic {
     interface Outside {
         void setAccess(Relay.Access access);
 
+        /** There are ads in the middle of a movie, although they should have been left out. */
+        void onAds();
+
         /** Calls {@link #onTime} once after this delay, instead of an earlier one. */
         void wakeIn(long delay);
 
@@ -123,6 +126,7 @@ final class PrimeLogic {
             started = false;
             if (state == State.AD) {
                 duringMovies = Relay.Access.NOTHING;
+                outside.onAds();
                 setAccess(Relay.Access.ALL, "there are ads in the middle of a movie");
             } else {
                 setAccess(Relay.Access.ALL, "the movie doesn't move on");

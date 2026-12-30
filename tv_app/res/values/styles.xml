@@ -1,0 +1,57 @@
+<resources>
+    <!-- Google's rules for TVs: a dark screen, and nothing important within 5% of its edges. -->
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/background</item>
+        <item name="android:colorAccent">@color/lime</item>
+        <item name="android:colorPrimary">@color/night</item>
+        <item name="android:colorPrimaryDark">@color/deep_night</item>
+        <item name="android:navigationBarColor">@color/deep_night</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:windowAnimationStyle">@style/Fade</item>
+    </style>
+
+    <style name="Fade" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@android:anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
+    </style>
+
+    <style name="Headline">
+        <item name="android:fontFamily">@font/outfit</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">46sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="Title" parent="Headline">
+        <item name="android:textSize">26sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="Body">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="android:textColor">@color/soft_text</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:lineSpacingMultiplier">1.12</item>
+    </style>
+
+    <style name="Button">
+        <item name="android:background">@drawable/button</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">@font/figtree_strong</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">28dp</item>
+        <item name="android:stateListAnimator">@animator/button</item>
+        <item name="android:textColor">@color/button_text</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+</resources>

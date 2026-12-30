@@ -52,6 +52,9 @@ final class AdRunner implements Player.Listener, MediaController.Listener {
         /** Whether this class takes care of the ads' speed from now on. */
         void onRunner(boolean ready);
 
+        /** An ad break has ended this much earlier than it would have at normal speed, in ms. */
+        void onBreakOver(long saved);
+
         void log(String line);
     }
 
@@ -74,6 +77,9 @@ final class AdRunner implements Player.Listener, MediaController.Listener {
     private boolean paused;
     private int ad;
     private long adSince;
+    private long breakSince;
+    private long adsBefore; // how long the ads before this one were, all together
+    private long adLength; // of this one, as far as we know
     private int endless; // how often in a row the ad played without saying how long it is
     private float asked;
 
@@ -187,6 +193,9 @@ final class AdRunner implements Player.Listener, MediaController.Listener {
         if (begins) {
             inBreak = true;
             slow = false;
+            breakSince = SystemClock.elapsedRealtime();
+            adsBefore = -player.getCurrentPosition(); // because we may come in halfway
+            adLength = 0;
             settings.edit().putLong(MOVIE_AT, player.getContentPosition()).apply();
         }
         int before = ad;
@@ -196,6 +205,11 @@ final class AdRunner implements Player.Listener, MediaController.Listener {
             owner.log("ad " + (player.getCurrentAdIndexInAdGroup() + 1) + " of " + count() + ", "
                     + player.getDuration() + " ms");
         }
+        if (isNew) {
+            adsBefore += adLength;
+            adLength = 0;
+        }
+        adLength = Math.max(adLength, player.getDuration());
         boolean goesOn = paused && player.getPlayWhenReady();
         paused = !player.getPlayWhenReady();
         if (isNew || paused || goesOn) {
@@ -268,6 +282,8 @@ final class AdRunner implements Player.Listener, MediaController.Listener {
             goBack();
         }
         settings.edit().remove(MOVIE_AT).apply();
+        long took = SystemClock.elapsedRealtime() - breakSince;
+        owner.onBreakOver(Math.max(0, adsBefore + adLength - took));
     }
 
     private void backToNormal() {

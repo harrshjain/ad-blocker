@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.fastads"
-    android:versionCode="9"
-    android:versionName="3.6">
+    android:versionCode="10"
+    android:versionName="4.0">
 
     <!-- Changing another app's playback speed needs Android 10. -->
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
@@ -9,6 +9,9 @@
     <!-- PrimeGate passes Prime Video's own connections on. The app has none of its own. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- From Android 13, short messages over another app need this. A TV grants it without asking. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- From Android 11, an app only sees the apps that it names here. -->
     <queries>
@@ -24,17 +27,24 @@
         android:banner="@drawable/banner"
         android:icon="@drawable/icon"
         android:label="@string/name"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/App.Start">
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".HelpActivity"
+            android:exported="false"
+            android:label="@string/help"
+            android:screenOrientation="landscape" />
 
         <service
             android:name=".AdService"

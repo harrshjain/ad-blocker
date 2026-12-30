@@ -1,5 +1,6 @@
 package app.fastads;
 
+import android.content.Context;
 import android.media.session.MediaController;
 import android.media.session.PlaybackState;
 import android.os.Handler;
@@ -9,12 +10,14 @@ import android.util.Log;
  * Tells {@link PrimeLogic} what Prime Video's player does, and {@link PrimeGate} what to do about it.
  */
 final class PrimePlayer extends MediaController.Callback implements PrimeLogic.Outside {
+    private final Context context;
     private final Handler handler;
     private final PrimeLogic logic = new PrimeLogic(this);
     private final Runnable onTime = logic::onTime;
     private MediaController player; // null while Prime Video isn't open
 
-    PrimePlayer(Handler handler) {
+    PrimePlayer(Context context, Handler handler) {
+        this.context = context;
         this.handler = handler;
     }
 
@@ -50,6 +53,11 @@ final class PrimePlayer extends MediaController.Callback implements PrimeLogic.O
     @Override
     public void setAccess(Relay.Access access) {
         PrimeGate.setAccess(access);
+    }
+
+    @Override
+    public void onAds() {
+        PrimeGate.setTrouble(context, PrimeGate.Trouble.ADS);
     }
 
     @Override

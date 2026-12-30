@@ -1,0 +1,18 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="80"
+    android:exitFadeDuration="140">
+    <item android:state_focused="true">
+        <shape>
+            <solid android:color="@color/text" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <!-- The remote is on the button at the right, which belongs to this one. -->
+    <item android:state_activated="true">
+        <shape>
+            <solid android:color="#26FFFFFF" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

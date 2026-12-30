@@ -16,5 +16,5 @@ a140vod-dash-pv-ta-amazon.akamaized.net
 
 # JioHotstar: the ads in movies and shows. Allowed on purpose, because Hotstar can
 # lock an account for about a day when ads are blocked (error NM-1001_429).
-# Keep this line: AdGuard's list blocks the name. Fast Ads takes care of these ads.
+# Keep this line: AdGuard's list blocks the name. Nonstop takes care of these ads.
 @@hesads.akamaized.net

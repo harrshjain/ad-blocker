@@ -23,6 +23,9 @@ final class Relay {
         /** Connects to the real server for a connection that came from this address. */
         Socket connect(InetAddress from) throws IOException;
 
+        /** An ad break is left out, because Prime Video doesn't get its list of ads. */
+        void onBreak();
+
         void log(String line);
 
         /** Something passed through, or a connection failed. */
@@ -32,6 +35,7 @@ final class Relay {
     private final ServerSocket door;
     private final Outside outside;
     private final Set<Socket> open = new HashSet<>();
+    private final Breaks breaks = new Breaks();
     private int count;
     private boolean closed;
     private volatile Access access;
@@ -140,7 +144,28 @@ final class Relay {
     private boolean mayGetList() {
         boolean may = access == Access.ALL;
         outside.log(may ? "Prime Video gets a list of ads" : "Prime Video doesn't get a list of ads");
+        if (!may && breaks.isNew(System.nanoTime() / 1_000_000)) {
+            outside.onBreak();
+        }
         return may;
+    }
+
+    /**
+     * Counts breaks instead of lists. If Prime Video doesn't get one, it asks again, up to 20 times
+     * and never more than 5 seconds later. The list for the next break came 26 seconds later at the
+     * earliest.
+     */
+    static final class Breaks {
+        private static final long SAME = 15_000; // milliseconds
+        private long latest;
+        private boolean any;
+
+        synchronized boolean isNew(long now) {
+            boolean isNew = !any || now - latest > SAME;
+            latest = now;
+            any = true;
+            return isNew;
+        }
     }
 
     /** Returns false if there may not be a connection now. */

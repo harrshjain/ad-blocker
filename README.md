@@ -1,36 +1,42 @@
-# Fast Ads for Android TV
+<p align="center"><img src="docs/banner.svg" width="480" alt="Nonstop"></p>
 
-Watch Prime Video, JioHotstar and YouTube on your TV without sitting through the ads. Fast Ads is free and open source. It runs on the TV itself, so there is no subscription, no account and no server.
+# Nonstop for Android TV
+
+Watch Prime Video, JioHotstar and YouTube on your TV without sitting through the ads. Nonstop is free and open source. It runs on the TV itself, so there is no subscription, no account and no server.
+
+Until version 3.6, it was called Fast Ads. If you have that, [update it](#update-or-remove-it), and your settings stay.
 
 | App | What happens to the ads | What you install |
 |---|---|---|
-| Prime Video | They are left out, before the movie and during it. | Fast Ads, the app from this page |
-| JioHotstar | They run at 16x speed, without sound and picture. A break of 70 seconds was over in 10. | Fast Ads |
+| Prime Video | They are left out, before the movie and during it. | Nonstop, the app from this page |
+| JioHotstar | They run at 16x speed, without sound and picture. Breaks of 70 seconds were over in 6 to 10. | Nonstop |
 | YouTube | There are none. | [SmartTube](https://github.com/yuliskov/SmartTube), a free app from another project |
 
-![Fast Ads on the TV, with one switch for JioHotstar and one for Prime Video](docs/fast-ads.png)
+![Nonstop on the TV: one unbroken line across the screen, and a switch each for JioHotstar and Prime Video](docs/nonstop.png)
+
+The line at the top shows how it goes: it runs on without a gap while the ads are gone, and breaks where they get through.
 
 ## Before you start
 
 **What you need**
 
-- An Android TV or Google TV with Android 10 or newer. Fast Ads isn't made for Fire TV, Samsung or LG TVs.
+- An Android TV or Google TV with Android 10 or newer. Nonstop isn't made for Fire TV, Samsung or LG TVs.
 - A Windows, Mac or Linux computer in the same network as the TV. You only need it for the setup.
 
 **What you should know**
 
 > [!WARNING]
-> JioHotstar may lock your account for about a day. [This happened to people who blocked its ads.](https://github.com/uBlockOrigin/uAssets/issues/35246) Fast Ads lets every ad play to its end, only faster. That should be less of a risk, but only JioHotstar knows what it checks. If you don't want to risk it, use Fast Ads for Prime Video only.
+> JioHotstar may lock your account for about a day. [This happened to people who blocked its ads.](https://github.com/uBlockOrigin/uAssets/issues/35246) Nonstop lets every ad play to its end, only faster. That should be less of a risk, but only JioHotstar knows what it checks. If you don't want to risk it, use Nonstop for Prime Video only.
 
-- Fast Ads is new. So far it has been used on one real TV, a Sony with Android 10, Prime Video 6.24.15 and JioHotstar 26.12.07.0. It also ran on a simulated Google TV with Android 14, but with test players instead of the two apps. If it behaves differently on your TV, please [report it](#report-a-problem).
-- Amazon and JioHotstar can change their apps at any time. Then Fast Ads may stop working until there is an update.
-- Fast Ads isn't connected to Amazon, JioHotstar or Google. Skipping ads may be against their terms of use, so you use it at your own risk.
+- Nonstop is new. So far it has been used on one real TV, a Sony with Android 10, Prime Video 6.24.15 and JioHotstar 26.12.07.0. It also ran on simulated devices with Android 10 and 14, but with test players instead of the two apps. If it behaves differently on your TV, please [report it](#report-a-problem).
+- Amazon and JioHotstar can change their apps at any time. Then Nonstop may stop working until there is an update.
+- Nonstop isn't connected to Amazon, JioHotstar or Google. Skipping ads may be against their terms of use, so you use it at your own risk.
 
 ## Set it up
 
 ### 1. Get the computer ready
 
-1. Download [fast-ads.apk](https://github.com/harrshjain/ad-blocker/releases/latest/download/fast-ads.apk).
+1. Download [nonstop.apk](https://github.com/harrshjain/ad-blocker/releases/latest/download/nonstop.apk).
 2. Open a terminal (on Windows, PowerShell) and install `adb`, Google's tool for connecting to Android devices:
 
    | Computer | Command |
@@ -76,25 +82,25 @@ adb connect 192.168.1.50:41234
 
 </details>
 
-### 3. Install Fast Ads
+### 3. Install Nonstop
 
 ```sh
 cd ~/Downloads
-adb install -r fast-ads.apk
+adb install -r nonstop.apk
 adb shell cmd notification allow_listener app.fastads/.AdService
 ```
 
-The last line gives Fast Ads notification access. Android asks for that before an app may see and control what other apps play. Fast Ads doesn't read your notifications.
+The last line gives Nonstop notification access. Android asks for that before an app may see and control what other apps play. Nonstop doesn't read your notifications. `app.fastads` comes from its old name. That has to stay: with a new one, Android would take Nonstop for a different app instead of an update.
 
 ### 4. Turn it on
 
-1. On the TV, open **Fast Ads**. If you don't see it with your apps, go to **Settings > Apps > See all apps > Fast Ads > Open**.
-2. **Speed up ads in JioHotstar** is already on. Turn it off if you don't want to risk your account (see the warning above).
-3. Turn on **Leave out ads in Prime Video**. You only see this switch if Prime Video is installed. Android asks whether Fast Ads may set up a VPN connection. Choose **OK**. There is no VPN server behind it: [this is what it does](#what-fast-ads-can-see).
-4. Close Prime Video completely once: **Settings > Apps > See all apps > Prime Video > Force stop**. If it was already open, its old connections would go around Fast Ads.
+1. On the TV, open **Nonstop**. If you don't see it with your apps, go to **Settings > Apps > See all apps > Nonstop > Open**.
+2. **JioHotstar** is already on. Turn it off if you don't want to risk your account (see the warning above).
+3. Turn on **Prime Video**. You only see an app here if it's installed. Android asks whether Nonstop may set up a VPN connection. Choose **OK**. There is no VPN server behind it: [this is what it does](#what-nonstop-can-see).
+4. Nonstop now asks you to close Prime Video once. Choose **Open its page**, then **Force stop**, and go back. If Prime Video was already open, its old connections would go around Nonstop.
 5. Turn **USB debugging** off again in the developer options.
 
-That's it. Fast Ads works in the background from now on, also after the TV restarts.
+That's it. Nonstop works in the background from now on, also after the TV restarts.
 
 ### 5. YouTube
 
@@ -105,8 +111,8 @@ Install [SmartTube](https://github.com/yuliskov/SmartTube#installation) and use 
 You can try the setup with only the TV:
 
 1. Install **Downloader by AFTVnews** from the Play Store and open it.
-2. Enter `github.com/harrshjain/ad-blocker/releases/latest/download/fast-ads.apk`. When Android asks, allow Downloader to install unknown apps.
-3. Open **Fast Ads**, choose **Open settings** and turn on **Fast Ads** in the list. If your TV can't open that page, look for **Settings > Apps > Special app access > Notification access**.
+2. Enter `github.com/harrshjain/ad-blocker/releases/latest/download/nonstop.apk`. When Android asks, allow Downloader to install unknown apps.
+3. Open **Nonstop** and choose **Open settings**. There, go to **Special app access > Notification access** and turn on **Nonstop**. Then it comes back by itself.
 4. Go on with [step 4](#4-turn-it-on).
 
 In India and some other countries, Google Play Protect may refuse the installation, because it [blocks apps from a browser that ask for notification access](https://developers.google.com/android/play-protect/warning-dev-guidance). Then use a computer.
@@ -117,12 +123,12 @@ In India and some other countries, Google Play Protect may refuse the installati
 
 - Movies start without an ad and play on past the breaks. A clip of about 5 seconds may still come first.
 - When you come back to a movie, it may start up to three minutes earlier than where you stopped.
-- Android allows only one VPN app at a time. While Fast Ads is on for Prime Video, others such as Tailscale or NordVPN have to be off on the TV.
+- Android allows only one VPN app at a time. While Nonstop is on for Prime Video, others such as Tailscale or NordVPN have to be off on the TV.
 
 **JioHotstar**
 
-- At a break, the picture freezes for a few seconds. Then you see the end of the last ad without sound, and the movie goes on where it stopped.
-- If JioHotstar doesn't allow the 16x anymore, for example after an update, Fast Ads mutes the ads and plays them at up to 8x.
+- At a break, the picture freezes for a few seconds, and a small note says **Skipping the ads**. Then you see the end of the last ad without sound, and the movie goes on where it stopped.
+- If JioHotstar doesn't allow the 16x anymore, for example after an update, Nonstop mutes the ads and plays them at up to 8x.
 
 ## If something doesn't work
 
@@ -130,13 +136,13 @@ In India and some other countries, Google Play Protect may refuse the installati
 |---|---|
 | `adb connect` fails | Check that the TV is on, in the same network, and that USB debugging is on. For newer TVs, see **Wireless debugging** in [step 2](#2-connect-the-computer-to-the-tv). |
 | `adb devices` says `unauthorized` | Look at the TV and allow your computer. Then connect again. |
-| `INSTALL_FAILED_OLDER_SDK` | The TV has Android 9 or older. Fast Ads needs Android 10. |
-| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The TV has a self-built version of Fast Ads. Run `adb uninstall app.fastads`, then install again. |
-| Fast Ads says it needs notification access | Run the last line of [step 3](#3-install-fast-ads) again. Some TVs with Android 10 and very little memory don't give this access to any app. Fast Ads can't work on them. |
-| Prime Video shows ads | [Update Fast Ads](#update-or-remove-it) first. Prime Video changed how it gets its ads at the end of December 2026, and version 3.3 can't stop them anymore. Then open Fast Ads and check its switch. It goes off when another VPN app takes over, and it can go off if the TV loses power soon after the setup. If it's on, close Prime Video completely, as in [step 4](#4-turn-it-on). If you still see ads, please [report it](#report-a-problem). Your TV may ask for its ads a little differently. |
-| A Prime Video movie doesn't start | Try again. After three failed starts in a row, Fast Ads lets the ads through. If it only works with the switch off, please [report it](#report-a-problem). |
+| `INSTALL_FAILED_OLDER_SDK` | The TV has Android 9 or older. Nonstop needs Android 10. |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The TV has a self-built version of Nonstop or Fast Ads. Run `adb uninstall app.fastads`, then install again. |
+| Nonstop asks you to let it see what's playing | Choose **Open settings** and give it notification access, or run the last line of [step 3](#3-install-nonstop) again. Some TVs with Android 10 and very little memory don't give this access to any app. Nonstop can't work on them. |
+| Prime Video shows ads | Open Nonstop. It says so if another VPN app has taken over, if the TV needs a restart, or if Prime Video has to be turned on again. If all looks well there, close Prime Video completely: you find the button for that under **Help**. Then [look for a new version](#update-or-remove-it). Prime Video changed how it gets its ads at the end of December 2026, and versions before 3.6 can't stop them anymore. If you still see ads, please [report it](#report-a-problem). Your TV may ask for its ads a little differently. |
+| A Prime Video movie doesn't start | Try again. After three failed starts in a row, Nonstop lets the ads through. If it only works while Prime Video is turned off in Nonstop, please [report it](#report-a-problem). |
 | After an ad in JioHotstar, the movie runs too fast or has no sound | Press **Back** on the remote and open the movie again. |
-| JioHotstar reports unusual activity | Turn off **Speed up ads in JioHotstar**, and wait a day. |
+| JioHotstar reports unusual activity | Turn off **JioHotstar** in Nonstop, and wait a day. |
 | Another VPN app starts with the TV and takes over | Run `adb shell settings put secure always_on_vpn_app app.fastads` and restart the TV from its settings. `adb shell settings delete secure always_on_vpn_app` undoes that. Until then, no other VPN app can connect, and the TV doesn't say why. |
 
 ### Report a problem
@@ -144,32 +150,32 @@ In India and some other countries, Google Play Protect may refuse the installati
 [Open an issue](https://github.com/harrshjain/ad-blocker/issues/new) with your TV's model, its Android version, and the version of Prime Video or JioHotstar. The app's log helps a lot. Turn USB debugging on again, connect, and run:
 
 ```sh
-adb shell setprop log.tag.FastAds DEBUG
+adb shell setprop log.tag.Nonstop DEBUG
 ```
 
 Then play the movie until the problem shows up, and save the log right after that:
 
 ```sh
-adb logcat -d -s FastAds > fast-ads.txt
+adb logcat -d -s Nonstop > nonstop.txt
 ```
 
 The log has times, positions, sizes and the names of Prime Video's servers. It has no titles and nothing about your account.
 
 ## Update or remove it
 
-**Update:** download the [new version](https://github.com/harrshjain/ad-blocker/releases/latest/download/fast-ads.apk), turn **USB debugging** on again, [connect](#2-connect-the-computer-to-the-tv) and run `adb install -r fast-ads.apk`. Your settings stay. Then close Prime Video completely, as in [step 4](#4-turn-it-on). To hear about new versions, choose **Watch > Custom > Releases** at the top of this page.
+**Update:** download the [new version](https://github.com/harrshjain/ad-blocker/releases/latest/download/nonstop.apk), turn **USB debugging** on again, [connect](#2-connect-the-computer-to-the-tv) and run `adb install -r nonstop.apk`. Your settings stay, also when you come from Fast Ads. Then close Prime Video completely: open Nonstop, choose **Help > Open its page** and then **Force stop**. To hear about new versions, choose **Watch > Custom > Releases** at the top of this page.
 
-**Remove:** on the TV, open **Settings > Apps > See all apps > Fast Ads** and choose **Uninstall**.
+**Remove:** on the TV, open **Settings > Apps > See all apps > Nonstop** and choose **Uninstall**.
 
-## What Fast Ads can see
+## What Nonstop can see
 
-Fast Ads asks for two strong permissions, so here is what it does with them. It has no server and sends nothing about you to anyone.
+Nonstop asks for two strong permissions, so here is what it does with them. It has no server and sends nothing about you to anyone.
 
 - **Notification access** lets it follow and control the players of JioHotstar and Prime Video. It ignores the notifications themselves.
-- **The VPN permission** lets it stand between Prime Video and the servers that hand out the ads. Before each break, Prime Video asks for a list of ads. Fast Ads recognizes the list by its size and ends the connection before Prime Video has all of it, and Prime Video plays on. These connections are encrypted, so Fast Ads can't read them. It only sees which servers Prime Video uses and how large each request and its answer is. The movies themselves and all other apps don't pass through it.
+- **The VPN permission** lets it stand between Prime Video and the servers that hand out the ads. Before each break, Prime Video asks for a list of ads. Nonstop recognizes the list by its size and ends the connection before Prime Video has all of it, and Prime Video plays on. These connections are encrypted, so Nonstop can't read them. It only sees which servers Prime Video uses and how large each request and its answer is. The movies themselves and all other apps don't pass through it.
 
 You can check all of this in the [source code](tv_app/src/app/fastads). [DEVELOPMENT.md](DEVELOPMENT.md) explains how it works, how to build and test it, and what else is in this repository.
 
 ## License
 
-[MIT](LICENSE): you may use, change and share it for free. The app also contains Google's media3, AndroidX and Guava libraries, which have the [Apache License 2.0](tv_app/LICENSE-libraries.txt).
+[MIT](LICENSE): you may use, change and share it for free. The app also contains Google's media3, AndroidX and Guava libraries, which have the Apache License 2.0, and the fonts Outfit and Figtree, which have the SIL Open Font License 1.1. [Both licenses are here.](tv_app/LICENSE-libraries.txt)

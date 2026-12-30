@@ -44,6 +44,28 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
     static final String PRIME = "com.amazon.amazonvideo.livingroom";
     private static final String TAG = AdService.TAG;
 
+    /** Setting: why Prime Video's ads may get through although you turned this on, or nothing. */
+    static final String TROUBLE = "primeTrouble";
+
+    enum Trouble {
+        /** Another VPN app has taken over, so this is off. */
+        VPN(R.string.vpn, R.string.vpn_more),
+        /** Android wants to ask you again, so this is off. */
+        DENIED(R.string.denied, R.string.denied_more),
+        /** It only works after a restart of the TV. */
+        RESTART(R.string.restart, R.string.restart_more),
+        /** There were ads in the middle of a movie. */
+        ADS(R.string.ads, R.string.ads_more);
+
+        final int text;
+        final int more;
+
+        Trouble(int text, int more) {
+            this.text = text;
+            this.more = more;
+        }
+    }
+
     /** The names of the servers with the lists end like this. There are at least eight. */
     private static final String SERVERS = ".api.amazonvideo.com";
 
@@ -94,6 +116,12 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
         }
     }
 
+    /** Remembers what's wrong, or with null that all is well, for the app's screen. */
+    static void setTrouble(Context context, Trouble trouble) {
+        AdService.settings(context).edit()
+                .putString(TROUBLE, trouble == null ? null : trouble.name()).apply();
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int id) {
         // Android starts this by itself, too, if it's the TV's "always-on VPN".
@@ -103,7 +131,7 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
             if (prepare(this) == null) {
                 open();
             } else {
-                turnOff("Android doesn't allow us to use its VPN feature");
+                turnOff("Android doesn't allow us to use its VPN feature", Trouble.DENIED);
             }
         }
         return START_STICKY;
@@ -113,7 +141,7 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
     @Override
     public void onRevoke() {
         getMainExecutor().execute(() -> { // because this comes on another thread
-            turnOff("another VPN app took over");
+            turnOff("another VPN app took over", Trouble.VPN);
             Toast.makeText(this, R.string.other_vpn, Toast.LENGTH_LONG).show();
         });
     }
@@ -124,8 +152,9 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
         super.onDestroy();
     }
 
-    private void turnOff(String reason) {
+    private void turnOff(String reason, Trouble trouble) {
         Log.w(TAG, reason);
+        setTrouble(this, trouble);
         AdService.settings(this).edit().putBoolean(AdService.PRIME_ON, false).apply();
         close();
         stopSelf();
@@ -147,6 +176,7 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
                     .establish();
             if (tunnel == null) {
                 Log.w(TAG, "Android didn't let us stand between Prime Video and its servers");
+                setTrouble(this, Trouble.RESTART);
                 return;
             }
             ServerSocket door = new ServerSocket();
@@ -159,6 +189,7 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
             stop = pipe[1];
             thread = new Thread(() -> pass(pipe[0], door.getLocalPort()), "packets");
             thread.start();
+            setTrouble(this, null);
             Log.i(TAG, "standing between Prime Video and its servers");
         } catch (PackageManager.NameNotFoundException e) {
             Log.i(TAG, "Prime Video isn't installed");
@@ -168,7 +199,8 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
             // once the TV has restarted. Everything else that can go wrong here is worth a try, too.
             Log.w(TAG, "can't stand between Prime Video and its servers", e);
             close();
-            Toast.makeText(this, R.string.restart, Toast.LENGTH_LONG).show();
+            setTrouble(this, Trouble.RESTART);
+            Toast.makeText(this, R.string.restart_message, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -339,13 +371,21 @@ public final class PrimeGate extends VpnService implements Relay.Outside {
     }
 
     @Override
+    public void onBreak() {
+        AdService.count(this, AdService.PRIME_BREAKS, 1);
+        if (Trouble.ADS.name().equals(AdService.settings(this).getString(TROUBLE, null))) {
+            setTrouble(this, null); // because it works again
+        }
+    }
+
+    @Override
     public void log(String line) {
         Log.i(TAG, line);
     }
 
     @Override
     public void debug(String line) {
-        if (Log.isLoggable(TAG, Log.DEBUG)) { // adb shell setprop log.tag.FastAds DEBUG
+        if (Log.isLoggable(TAG, Log.DEBUG)) { // adb shell setprop log.tag.Nonstop DEBUG
             Log.d(TAG, line);
         }
     }
