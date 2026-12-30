@@ -62,7 +62,7 @@ adb install -r nonstop-home.apk
    adb shell pm disable-user --user 0 com.google.android.tvlauncher
    ```
 
-   If it's `com.google.android.apps.tv.launcherx`, you have a Google TV. Run both lines, because the second app would switch the page on again. If the TV says that it doesn't know the second one, that's fine.
+   If it's `com.google.android.apps.tv.launcherx`, you have a Google TV. Run both lines, because the second app would switch the page on again. If you get a long error with **Unknown package** for it, your TV doesn't have that app, and that's fine.
 
    ```sh
    adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
@@ -108,7 +108,7 @@ Download the new version from the [releases](https://github.com/harrshjain/ad-bl
      adb shell pm enable --user 0 com.google.android.tvlauncher
      ```
 
-   - **With the remote:** open **Settings > Apps > See all apps**, choose the old page and then **Enable**. On an Android TV, it's called **Android TV Home**.
+   - **With the remote:** open **Settings > Apps > See all apps**. The old page is near the end of the list, with the other apps that are switched off. On an Android TV, it's called **Android TV Home**, and on a Google TV **Google TV**. Open it and choose **Enable**.
 2. Press **Home**. The old page is back.
 3. If you don't need Nonstop Home anymore, uninstall it under **Settings > Apps > See all apps > Nonstop Home**. Do this last: without any home page, the screen stays black when you press Home.
 
@@ -119,7 +119,7 @@ Download the new version from the [releases](https://github.com/harrshjain/ad-bl
 | `adb` reports an error | The [table for Nonstop](../README.md#if-something-doesnt-work) explains the most likely ones. |
 | The Home button still opens another page | Do [step 4](#4-make-it-your-home-page) again. The first command shows which page the TV uses now. After an update of the TV, the old one may be on again. |
 | The TV refuses to switch its page off | Then it can't be replaced. You can still open Nonstop Home like any other app. |
-| The screen is black after you press Home | The old page is off, and Nonstop Home is gone or doesn't start. [Switch the old page on again](#go-back). |
+| The screen is black after you press Home | The old page is off, and Nonstop Home is gone or doesn't start. [Switch the old page on again](#go-back). If you can't get to the settings with the remote, use the computer. |
 | There's nothing to continue | Start a film or an episode in one of your apps, and press Home. If it doesn't show up, that app doesn't tell the TV what you watch. |
 | A film has no picture | The pictures come from the internet, so check the network at the top right. Some apps don't give one. |
 
