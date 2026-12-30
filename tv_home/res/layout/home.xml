@@ -1,0 +1,153 @@
+<!-- The sizes of texts are in dp, too, because all of this has to fit on one screen. -->
+<app.nonstop.home.Page xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false">
+
+    <app.nonstop.home.Backdrop
+        android:id="@+id/backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <FrameLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false">
+
+        <TextView
+            android:id="@+id/greeting"
+            style="@style/Strong"
+            android:layout_marginStart="49dp"
+            android:layout_marginTop="31dp"
+            android:alpha="0.66"
+            android:letterSpacing="0.2"
+            android:textAllCaps="true"
+            android:textSize="10.5dp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="47dp"
+            android:layout_marginTop="36.5dp"
+            android:orientation="horizontal">
+
+            <TextClock
+                style="@style/Text"
+                android:fontFamily="@font/outfit_light"
+                android:format12Hour="h:mm"
+                android:format24Hour="H:mm"
+                android:letterSpacing="-0.02"
+                android:textSize="49dp" />
+
+            <TextClock
+                style="@style/Text"
+                android:layout_marginStart="8dp"
+                android:alpha="0.85"
+                android:format12Hour="a"
+                android:format24Hour=""
+                android:textAllCaps="true"
+                android:textSize="15dp" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="29dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginHorizontal="14dp"
+                android:background="#48FFFFFF" />
+
+            <TextClock
+                style="@style/Text"
+                android:alpha="0.92"
+                android:format12Hour="EEEE d MMMM"
+                android:format24Hour="EEEE d MMMM"
+                android:textSize="15dp" />
+        </LinearLayout>
+
+        <app.nonstop.home.Row
+            android:id="@+id/buttons"
+            android:layout_width="match_parent"
+            android:layout_height="39dp"
+            android:layout_marginTop="42dp" />
+
+        <TextView
+            style="@style/Strong"
+            android:accessibilityHeading="true"
+            android:layout_marginStart="49dp"
+            android:layout_marginTop="119dp"
+            android:text="@string/continue_watching"
+            android:textSize="14dp" />
+
+        <app.nonstop.home.Row
+            android:id="@+id/films"
+            android:layout_width="match_parent"
+            android:layout_height="112.5dp"
+            android:layout_marginTop="148dp" />
+
+        <TextView
+            android:id="@+id/nothing"
+            style="@style/Text"
+            android:layout_height="112.5dp"
+            android:layout_marginStart="49dp"
+            android:layout_marginTop="148dp"
+            android:gravity="center_vertical"
+            android:text="@string/nothing"
+            android:textColor="@color/soft_text"
+            android:textSize="17dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Strong"
+            android:layout_width="match_parent"
+            android:layout_marginHorizontal="49dp"
+            android:layout_marginTop="274dp"
+            android:ellipsize="end"
+            android:textSize="19dp" />
+
+        <TextView
+            android:id="@+id/details"
+            style="@style/Text"
+            android:layout_width="match_parent"
+            android:layout_marginHorizontal="49dp"
+            android:layout_marginTop="300dp"
+            android:ellipsize="end"
+            android:textColor="@color/soft_text"
+            android:textSize="13.5dp" />
+
+        <TextView
+            android:id="@+id/hint"
+            style="@style/Strong"
+            android:layout_gravity="end"
+            android:layout_marginEnd="56dp"
+            android:layout_marginTop="313dp"
+            android:text="@string/move_hint"
+            android:textSize="13.5dp"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="104dp"
+            android:layout_marginHorizontal="40dp"
+            android:layout_marginTop="338dp"
+            android:background="@drawable/dock"
+            android:clipChildren="false">
+
+            <app.nonstop.home.Row
+                android:id="@+id/main_apps"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/app_height"
+                android:layout_marginTop="16.25dp" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/other_apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="467dp"
+            android:alpha="0.62"
+            android:clipChildren="false"
+            android:orientation="vertical" />
+    </FrameLayout>
+</app.nonstop.home.Page>

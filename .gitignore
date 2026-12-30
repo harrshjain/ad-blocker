@@ -8,8 +8,10 @@ blocklists/
 # Results of tv_test.py: what was playing on your TV
 tv-results.jsonl
 
-# Downloads and output of tv_app/build.sh, and the key it signs the app with
+# Downloads and output of the two build.sh, and the key they sign the apps with
 tv_app/libs/
 tv_app/build/
 tv_app/*.apk
 tv_app/signing.ks
+tv_home/build/
+tv_home/*.apk

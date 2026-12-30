@@ -1,0 +1,5 @@
+<resources>
+    <!-- An app's picture, and the space for its name below. The design is made for 960 x 540 dp, the size of every TV. -->
+    <dimen name="app_height">71.5dp</dimen>
+    <dimen name="app_space">32dp</dimen>
+</resources>

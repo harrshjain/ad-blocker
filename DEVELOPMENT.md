@@ -1,8 +1,9 @@
 # Development
 
-How Nonstop works, how to build and test it, and what else is in this repository. If you only want to use it, the [README](README.md) is all you need.
+How Nonstop and Nonstop Home work, how to build and test them, and what else is in this repository. If you only want to use them, their READMEs are all you need: [Nonstop](README.md), [Nonstop Home](tv_home/README.md).
 
 - `tv_app` is Nonstop, the app for the TV. Until version 3.6, it was called Fast Ads, and its package still is `app.fastads`. Android only takes it for an update if that stays the same.
+- `tv_home` is [Nonstop Home](#nonstop-home), a home page for the TV. It's a separate app.
 - `tv_test.py` and `tv_helper` check whether an app lets ads be sped up or skipped from outside. That decides which apps Nonstop could support next.
 - `dns_blocker.py` and `rules.txt` stop apps from reaching ad servers, for all your devices and from a computer that is always on. Nonstop doesn't need them.
 
@@ -88,6 +89,34 @@ Others report that both apps hang if this server is blocked. That happened once 
 - The cards for JioHotstar and Prime Video count breaks, not ads. If Prime Video doesn't get a list, it asks again, so lists that follow within 15 seconds belong to the same break. For Hotstar, the saved time is how long the ads are minus how long they took. The cards for Sony LIV and ZEE5 count videos, because these apps ask for the ads of all breaks at once.
 - On a TV, the setup opens Android's settings for apps and shows the way from there. If an app opens the page for notification access directly, the remote is stuck there, at least on the simulated Google TV with Android 14.
 - All sizes are for 960 x 540 dp, because every TV has that.
+
+## Nonstop Home
+
+This is a separate app, `app.nonstop.home`. It needs no libraries, and the same tools as Nonstop:
+
+```sh
+ANDROID_HOME=/path/to/android/sdk ./tv_home/build.sh
+adb install -r tv_home/nonstop-home.apk
+```
+
+`tv_home/build.sh` first tests which films the page would show. It signs the app with the same key as Nonstop, `tv_app/signing.ks`, and creates that key if it isn't there. Before you install your own build over the one from the releases, [switch the old home page on again](tv_home/README.md#go-back) and run `adb uninstall app.nonstop.home`.
+
+### How the page works
+
+- **The films** come from the TV's own list, in which the apps write down what you've started ("watch next"). With the permission `READ_TV_LISTINGS`, an app may read it, but Android refuses any filter, so `Films.java` reads all of it. `Film.java` decides what's shown: at most 20 films and episodes from the last 60 days that aren't finished or hidden. On the Sony, the list still had entries from apps that nobody had opened for years.
+- **The links to the films** come from other apps, too. So each one may only open the app that it belongs to, and it can't pass on what Nonstop Home is allowed to read. If a link doesn't work, the page opens the app itself.
+- **The background** is the film's picture, far out of focus. `Pictures.java` computes it at 240 x 135, and Android enlarges it.
+- **If the page crashed at every start**, the TV wouldn't have a home page anymore. So it counts the starts that break off within 10 seconds, and after two in a row, it leaves the films out. When you come back after 10 minutes, it tries them again.
+- **There are two entrances:** `HomeActivity` for the Home button and `PreviewActivity` for the list of apps. If Android opens a home page like any other app, it stays one. The Home button would then only bring it up behind the app that you're using.
+
+On the Sony, the page opened in 0.9 to 1.0 seconds on December 30, 2026, and took 82 to 92 MB of memory.
+
+### Traps in Android
+
+- **Internet:** if an app only asks for `INTERNET` in an update, it stays offline on Android 10 until the TV restarts.
+- **Pictures:** if `ImageDecoder` scales and crops a picture at once, a part of it stays empty on Android 10.
+- **The menu button:** when it's pressed for the second time, Android opens a menu of its own for the app. It's empty, so you don't see it, but it catches all other buttons. The page has to handle this button itself.
+- **The focus:** Android's listener for it (`OnGlobalFocusChangeListener`) is silent until the page is on the screen. The first film gets the focus before that, so `Page.java` finds out in another way.
 
 ## DNS blocker
 

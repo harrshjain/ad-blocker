@@ -1,0 +1,8 @@
+<resources>
+    <color name="back">#07070B</color>
+    <color name="text">#FFFFFF</color>
+    <color name="soft_text">#C8FFFFFF</color>
+    <color name="glass">#17FFFFFF</color>
+    <color name="glass_edge">#21FFFFFF</color>
+    <color name="menu">#F0181820</color>
+</resources>

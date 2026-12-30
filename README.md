@@ -18,6 +18,8 @@ Until version 3.6, it was called Fast Ads. If you have that, [update it](#update
 
 The line at the top shows how it goes: it runs on without a gap while the ads are gone, and breaks where they get through.
 
+There's a second app here, too: [**Nonstop Home**](tv_home/README.md), a home page for the TV without ads and suggestions. It shows what you've been watching in your apps, so that you can go on with one press. You can use one app without the other.
+
 ## Before you start
 
 **What you need**

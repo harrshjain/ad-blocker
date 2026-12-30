@@ -1,0 +1,24 @@
+<resources>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/back</item>
+        <item name="android:colorPrimary">@color/back</item>
+        <item name="android:colorPrimaryDark">@color/back</item>
+        <item name="android:navigationBarColor">@color/back</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+
+    <style name="Text">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="Strong" parent="Text">
+        <item name="android:fontFamily">@font/figtree_strong</item>
+    </style>
+</resources>
