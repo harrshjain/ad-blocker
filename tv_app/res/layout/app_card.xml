@@ -1,34 +1,11 @@
+<!-- With four apps, a card is only 200 dp wide. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <ImageView
         android:id="@+id/picture"
-        android:layout_width="104dp"
-        android:layout_height="58dp"
-        android:background="@drawable/picture"
-        android:scaleType="centerCrop" />
-
-    <TextView
-        android:id="@+id/name"
-        style="@style/Title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="122dp"
-        android:layout_marginTop="1dp"
-        android:layout_marginEnd="64dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textSize="23sp" />
-
-    <TextView
-        android:id="@+id/state"
-        style="@style/Body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="122dp"
-        android:layout_marginTop="33dp"
-        android:layout_marginEnd="64dp"
-        android:maxLines="2"
-        android:textSize="15sp" />
+        android:layout_width="100dp"
+        android:layout_height="56dp"
+        android:background="@drawable/picture" />
 
     <app.fastads.ToggleView
         android:id="@+id/toggle"
@@ -38,15 +15,24 @@
         android:layout_marginTop="13dp" />
 
     <TextView
-        android:id="@+id/count"
+        android:id="@+id/name"
+        style="@style/Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="67dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="21sp" />
+
+    <TextView
+        android:id="@+id/state"
         style="@style/Body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:layout_marginBottom="20dp"
-        android:maxLines="1"
-        android:textColor="@color/text"
-        android:textSize="16sp" />
+        android:layout_marginTop="97dp"
+        android:breakStrategy="balanced"
+        android:maxLines="2"
+        android:textSize="15sp" />
 
     <app.fastads.TimeView
         android:id="@+id/time"

@@ -1,0 +1,4 @@
+<!-- Between two cards. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size android:width="14dp" />
+</shape>

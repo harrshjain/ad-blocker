@@ -7,7 +7,7 @@ import android.os.Handler;
 import android.util.Log;
 
 /**
- * Tells {@link PrimeLogic} what Prime Video's player does, and {@link PrimeGate} what to do about it.
+ * Tells {@link PrimeLogic} what Prime Video's player does, and {@link Gate} what to do about it.
  */
 final class PrimePlayer extends MediaController.Callback implements PrimeLogic.Outside {
     private final Context context;
@@ -52,12 +52,12 @@ final class PrimePlayer extends MediaController.Callback implements PrimeLogic.O
 
     @Override
     public void setAccess(Relay.Access access) {
-        PrimeGate.setAccess(access);
+        Gate.setAccess(access);
     }
 
     @Override
     public void onAds() {
-        PrimeGate.setTrouble(context, PrimeGate.Trouble.ADS);
+        Gate.setTrouble(context, Gate.Trouble.ADS);
     }
 
     @Override

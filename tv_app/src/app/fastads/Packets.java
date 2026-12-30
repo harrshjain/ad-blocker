@@ -5,10 +5,11 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Reads and writes the network packets that {@link PrimeGate} gets from Android. There is no Android
- * code in here, so build.sh can test it.
+ * Reads and writes the network packets that {@link Gate} gets from Android. There is no Android code
+ * in here, so build.sh can test it.
  *
- * <p>All packets are IPv4. Prime Video looks names up with UDP packets and connects with TCP packets.
+ * <p>All packets are IPv4. Apps look names up with UDP packets, and Prime Video connects with TCP
+ * packets.
  */
 final class Packets {
     static final int TCP = 6;
@@ -55,8 +56,17 @@ final class Packets {
 
         /** Answers that the lookup didn't work. */
         byte[] failed() {
+            return empty(2);
+        }
+
+        /** Answers that there is no such name. */
+        byte[] unknown() {
+            return empty(3);
+        }
+
+        private byte[] empty(int code) {
             byte[] answer = Arrays.copyOf(query, questionEnd);
-            status(answer, 2);
+            status(answer, code);
             return reply(answer);
         }
 

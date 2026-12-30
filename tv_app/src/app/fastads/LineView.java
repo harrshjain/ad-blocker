@@ -80,7 +80,7 @@ public final class LineView extends View {
     }
 
     private void heal() {
-        float newGoal = on == 0 ? 0 : on < all ? time.halfway : time.end;
+        float newGoal = time.front(on, all);
         if (newGoal == goal) {
             return;
         }

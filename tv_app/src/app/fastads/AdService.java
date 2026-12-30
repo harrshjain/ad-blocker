@@ -29,7 +29,8 @@ import java.util.concurrent.Executors;
 /**
  * Connects {@link AdLogic} to the Hotstar app through Android's media controls, the ones a remote or
  * headset uses. And starts an {@link AdRunner} for every movie, which uses the player's own controls.
- * Also starts {@link PrimeGate}, and finds the player that a {@link PrimePlayer} follows.
+ * Also starts {@link Gate} for the other apps, and finds the player that a {@link PrimePlayer}
+ * follows.
  *
  * <p>Android only shows other apps' playback to a notification listener, and keeps that running in
  * the background. This one ignores all notifications.
@@ -37,21 +38,12 @@ import java.util.concurrent.Executors;
 public final class AdService extends NotificationListenerService
         implements AdLogic.Outside, AdRunner.Owner {
     static final String TAG = "Nonstop";
-    static final String HOTSTAR = "in.startv.hotstar";
-
-    /** Setting: whether to speed up the ads in Hotstar. */
-    static final String ON = "on";
-
-    /** Setting: whether to leave out the ads in Prime Video. */
-    static final String PRIME_ON = "prime";
 
     /** Setting: whether the sound is off because of us. Kept on disk, so a crash can't leave it off. */
     private static final String MUTED = "muted";
 
-    // What the app has done so far, for its screen.
-    static final String PRIME_BREAKS = "primeBreaks";
-    static final String HOTSTAR_BREAKS = "hotstarBreaks";
-    static final String HOTSTAR_SAVED = "hotstarSaved"; // in seconds
+    /** Setting: how much sooner Hotstar's ads were over so far, in seconds. */
+    static final String SAVED = "hotstarSaved";
 
     /** Ads that come sooner after others than this belong to the same break, in milliseconds. */
     static final long SAME_BREAK = 15_000;
@@ -63,8 +55,13 @@ public final class AdService extends NotificationListenerService
 
     // These must not be local variables: Android only keeps weak references to some of them.
     private final SharedPreferences.OnSharedPreferenceChangeListener onSetting = (all, name) -> {
-        if (ON.equals(name) || PRIME_ON.equals(name)) {
-            followSettings();
+        for (App app : App.values()) {
+            if (app.on.equals(name)) {
+                followSettings();
+            }
+        }
+        if (Gate.TROUBLE.equals(name) && !all.contains(name)) {
+            followSettings(); // you've turned an app back on, which was only off because of that
         }
     };
     private final MediaSessionManager.OnActiveSessionsChangedListener onSessions = this::findPlayers;
@@ -85,16 +82,11 @@ public final class AdService extends NotificationListenerService
         }
     };
 
-    /** When Prime Video is installed again, Android doesn't lead it past {@link PrimeGate} anymore. */
+    /** When an app is installed again, Android doesn't lead it past {@link Gate} anymore. */
     private final BroadcastReceiver onInstall = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            boolean isUpdate = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false);
-            if (PrimeGate.PRIME.equals(intent.getData().getSchemeSpecificPart()) && !isUpdate
-                    && prime != null) {
-                PrimeGate.end();
-                PrimeGate.start(context);
-            }
+            followSettings();
         }
     };
 
@@ -178,11 +170,21 @@ public final class AdService extends NotificationListenerService
         sessions.removeOnActiveSessionsChangedListener(onSessions);
         unregisterReceiver(onInstall);
         turn(false, false);
+        Gate.end();
     }
 
     private void followSettings() {
-        turn(settings.getBoolean(ON, true), settings.getBoolean(PRIME_ON, false));
+        turn(App.HOTSTAR.isOn(settings), App.PRIME.isOn(settings));
         findPlayers(sessions.getActiveSessions(me()));
+        boolean gate = false;
+        for (App app : App.values()) {
+            gate |= app.usesGate() && app.isOn(settings);
+        }
+        if (gate) {
+            Gate.start(this);
+        } else {
+            Gate.end();
+        }
     }
 
     private void turn(boolean hotstar, boolean primeVideo) {
@@ -197,12 +199,10 @@ public final class AdService extends NotificationListenerService
         if (primeVideo && prime == null) {
             log("on for Prime Video");
             prime = new PrimePlayer(this, handler);
-            PrimeGate.start(this);
         } else if (!primeVideo && prime != null) {
             log("off for Prime Video");
             prime.follow(null);
             prime = null;
-            PrimeGate.end();
         }
     }
 
@@ -212,19 +212,19 @@ public final class AdService extends NotificationListenerService
 
     private void findPlayers(List<MediaController> all) {
         if (logic != null) {
-            MediaController found = find(all, HOTSTAR);
+            MediaController found = find(all, App.HOTSTAR);
             if (found == null || !same(found, player)) {
                 follow(found);
             }
         }
         if (prime != null) {
-            prime.follow(find(all, PrimeGate.PRIME));
+            prime.follow(find(all, App.PRIME));
         }
     }
 
-    private static MediaController find(List<MediaController> all, String app) {
+    private static MediaController find(List<MediaController> all, App app) {
         for (MediaController one : all) {
-            if (app.equals(one.getPackageName())) {
+            if (app.id.equals(one.getPackageName())) {
                 return one;
             }
         }
@@ -266,7 +266,7 @@ public final class AdService extends NotificationListenerService
 
     @Override
     public void onBreakOver(long saved) {
-        count(this, HOTSTAR_SAVED, (int) (saved / 1000));
+        count(this, SAVED, (int) (saved / 1000));
     }
 
     private void report(PlaybackState state) {
@@ -368,7 +368,7 @@ public final class AdService extends NotificationListenerService
             quiet = nowQuiet;
             note.show(quiet);
             if (quiet && now() - quietUntil > SAME_BREAK) {
-                count(this, HOTSTAR_BREAKS, 1);
+                count(this, App.HOTSTAR.count, 1);
             }
             quietUntil = now();
         }

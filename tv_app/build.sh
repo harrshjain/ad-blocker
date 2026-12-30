@@ -1,6 +1,6 @@
 #!/bin/sh
-# Tests the ad timing against a simulated Hotstar, and the parts for Prime Video, then builds
-# nonstop.apk.
+# Tests the ad timing against a simulated Hotstar, and what happens to the other apps' packets and
+# connections, then builds nonstop.apk.
 # Needs a JDK (17 or newer) and the Android SDK with platform 34 and build tools 34.0.0:
 #   ANDROID_HOME=/path/to/sdk ./build.sh
 # The first time, it downloads the libraries in libs.txt: Google's media3, and what that needs.

@@ -63,14 +63,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp" />
 
-        <TextView
-            android:id="@+id/action"
-            style="@style/Button"
+        <LinearLayout
+            android:id="@+id/pages"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/open_prime_page"
-            android:visibility="gone" />
+            android:layout_marginTop="18dp"
+            android:clipChildren="false"
+            android:orientation="horizontal" />
     </LinearLayout>
 
     <LinearLayout

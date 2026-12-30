@@ -3,76 +3,84 @@
 
     <!-- The main screen -->
     <string name="all_on">Everything plays nonstop</string>
+    <string name="some_on">%1$d of %2$d apps play nonstop</string>
     <string name="one_on">%s plays nonstop</string>
     <string name="none_on">Ads play as usual</string>
     <string name="none_installed">Ready when you are</string>
     <string name="not_running">Nonstop isn’t running</string>
     <string name="works">It works in the background. Just start watching.</string>
-    <string name="one_off">%s is off, so its ads play as usual.</string>
+    <string name="some_off">Ads still play as usual in %s.</string>
     <string name="none_on_more">Turn on an app, and it plays nonstop.</string>
-    <string name="none_installed_more">Nonstop works with Prime Video and JioHotstar. Install one of them first.</string>
+    <string name="none_installed_more">Install JioHotstar, Prime Video, Sony LIV or ZEE5 first.</string>
     <string name="not_running_more">Restart the TV once, and then open Nonstop again.</string>
     <string name="renamed">Fast Ads is now called Nonstop. Your settings are the same as before.</string>
     <string name="refused">Android didn’t allow it. Choose OK when it asks, and turn off other VPN apps.</string>
     <string name="help">Help</string>
 
-    <!-- The two apps -->
+    <!-- The apps -->
     <string name="hotstar">JioHotstar</string>
     <string name="prime">Prime Video</string>
+    <string name="sony">Sony LIV</string>
+    <string name="zee">ZEE5</string>
     <string name="about_hotstar">Runs the ads at 16x speed, while the picture stands still. JioHotstar has locked accounts for about a day when people blocked ads. Here every ad plays to its end, so the risk should be smaller.</string>
-    <string name="about_prime">Keeps the lists of ads away from Prime Video. When Android asks about a VPN, choose OK. There’s no VPN server, but other VPN apps have to be off, because Android allows only one at a time.</string>
-    <string name="on">On</string>
-    <string name="off">Off</string>
+    <string name="about_prime">Leaves out the ads before a movie and during it. If Android asks about a VPN, choose OK. There’s no VPN server behind it, but other VPN apps have to be off.</string>
+    <string name="about_sony">Leaves out the ads before a video and during it, but not in live sport. If Android asks about a VPN, choose OK. There’s no VPN server behind it, but other VPN apps have to be off.</string>
+    <string name="about_zee">Leaves out the ads before a video and during it, also on live channels. If Android asks about a VPN, choose OK. There’s no VPN server behind it, but other VPN apps have to be off.</string>
     <string name="usual">Ads play as usual</string>
     <string name="ready">Ready for the next ad break</string>
+    <string name="ready_videos">Ready for the next video</string>
     <plurals name="left_out">
         <item quantity="one">%d ad break left out</item>
         <item quantity="other">%d ad breaks left out</item>
     </plurals>
-    <plurals name="sped_up">
-        <item quantity="one">%d ad break sped up</item>
-        <item quantity="other">%d ad breaks sped up</item>
+    <plurals name="ads_left_out">
+        <item quantity="one">Ads left out of %d\u00A0video</item>
+        <item quantity="other">Ads left out of %d\u00A0videos</item>
     </plurals>
-    <string name="and_saved">%1$s, %2$s saved</string>
-    <string name="minutes">%d min</string>
-    <string name="hours">%1$d h %2$d min</string>
+    <plurals name="sped_up"> <!-- In these, a new line can only start after the comma. -->
+        <item quantity="one">%d\u00A0ad\u00A0break\u00A0sped\u00A0up</item>
+        <item quantity="other">%d\u00A0ad\u00A0breaks\u00A0sped\u00A0up</item>
+    </plurals>
+    <string name="and_saved">%1$s, %2$s\u00A0saved</string>
+    <string name="minutes">%d\u00A0min</string>
+    <string name="hours">%1$d\u00A0h\u00A0%2$d\u00A0min</string>
 
-    <!-- What can be wrong with Prime Video: on its card, and below the headline -->
+    <!-- What can be wrong: on an app’s card, and below the headline -->
     <string name="vpn">Another VPN took over</string>
-    <string name="vpn_more">Another VPN app has taken over from Nonstop, so Prime Video shows ads again.</string>
+    <string name="vpn_more">Another VPN app has taken over. Choose an app here to turn Nonstop back on.</string>
     <string name="denied">Needs your OK again</string>
-    <string name="denied_more">Android has forgotten your OK for Prime Video. Turn it on again.</string>
+    <string name="denied_more">Android has forgotten your OK. Choose an app here to give it again.</string>
     <string name="restart">Restart the TV once</string>
-    <string name="restart_more">Restart the TV once. Until then, Prime Video still shows ads.</string>
+    <string name="restart_more">Nonstop needs a restart of the TV. Until then, some ads still play.</string>
     <string name="ads">An ad got through</string>
     <string name="ads_more">Prime Video may have changed. Look for a new version of Nonstop under Help.</string>
 
     <!-- The setup -->
     <string name="setup">Movies without the ad breaks</string>
-    <string name="setup_more">Nonstop keeps ads out of Prime Video and races through them in JioHotstar.</string>
+    <string name="setup_more">For JioHotstar, Prime Video, Sony LIV and ZEE5.</string>
     <string name="setup_title">First, let Nonstop see what’s playing</string>
     <string name="setup_text">Android calls this notification access. Nonstop uses it to find the ad breaks, and doesn’t read your notifications. You find it in the settings under:</string>
     <string name="setup_path"><font color="#CBC8E6">Apps  ›  </font>Special app access  ›  Notification access  ›  Nonstop</string>
     <string name="setup_no_memory">This needs notification access, and with Android 10, TVs with very little memory don’t give that to any app. So Nonstop can’t work on this TV.</string>
     <string name="open_settings">Open settings</string>
     <string name="last_step">Almost done</string>
-    <string name="last_step_more">Prime Video is on now.</string>
-    <string name="last_step_title">Close Prime Video once</string>
-    <string name="last_step_text">If it’s still open from before, its ads get around Nonstop. On its page, choose Force stop and come back here. Then start Prime Video as usual.</string>
-    <string name="open_prime_page">Open its page</string>
+    <string name="last_step_more">%s is on now.</string>
+    <string name="last_step_title">Close %s once</string>
+    <string name="last_step_text">If it’s still open from before, its ads get around Nonstop. On its page, choose Force stop and come back here. Then start %s as usual.</string>
+    <string name="open_page">Open its page</string>
     <string name="not_open">It isn’t open</string>
 
     <!-- Short messages while you’re watching -->
     <string name="skipping">Skipping the ads</string>
     <string name="stuck">JioHotstar is stuck at the speed of the last ad. Press Back and open the movie again.</string>
-    <string name="other_vpn">Another VPN app has taken over, so Prime Video shows ads again. You can turn it back on in Nonstop.</string>
-    <string name="restart_message">Nonstop needs a restart of the TV. Until then, Prime Video still shows ads.</string>
+    <string name="other_vpn">Another VPN app has taken over, so some ads are back. You can change that in Nonstop.</string>
+    <string name="restart_message">Nonstop needs a restart of the TV. Until then, some ads still play.</string>
 
     <!-- Help -->
-    <string name="help_prime_ads">Prime Video still shows ads</string>
-    <string name="help_prime_ads_text">If it was open before you turned it on here, its ads get around Nonstop. Choose Force stop on its page, and start it again.\n\nStill ads? Then look for a new version: scan the code with your phone.</string>
-    <string name="help_prime_start">A Prime Video movie doesn’t start</string>
-    <string name="help_prime_start_text">Try again. After three failed starts in a row, Nonstop lets the ads through, so that the movie can start.\n\nIf Prime Video only works while it’s turned off here, please report that. Scan the code with your phone.</string>
+    <string name="help_ads">An app still shows ads</string>
+    <string name="help_ads_text">If it was open before you turned it on here, its ads get around Nonstop. Open its page below, choose Force stop, and start it again.\n\nThe breaks in Sony LIV’s live sport always stay. Other ads? Then look for a new version: scan the code with your phone.</string>
+    <string name="help_start">A video doesn’t start</string>
+    <string name="help_start_text">Try again. In Prime Video, Nonstop lets the ads through after three failed starts in a row, so that the movie can start.\n\nIf an app only works while it’s turned off here, please report that. Scan the code with your phone.</string>
     <string name="help_hotstar_stuck">JioHotstar is too fast or silent</string>
     <string name="help_hotstar_stuck_text">Press Back on the remote and open the movie again. Then it plays normally.</string>
     <string name="help_hotstar_account">Can JioHotstar lock my account?</string>
@@ -80,9 +88,9 @@
     <string name="help_youtube">What about YouTube?</string>
     <string name="help_youtube_text">Nonstop can’t remove its ads, but another free app can: SmartTube plays YouTube without them. Only download it from its own page:\ngithub.com/yuliskov/SmartTube</string>
     <string name="help_privacy">What can Nonstop see?</string>
-    <string name="help_privacy_text">Notification access lets it follow and control the players of JioHotstar and Prime Video. It ignores the notifications themselves.\n\nThrough the VPN feature only pass Prime Video’s connections to the servers with the lists of ads. They stay encrypted. Nothing about you is sent to anyone.</string>
+    <string name="help_privacy_text">With notification access, it follows and controls the players of JioHotstar and Prime Video. It ignores the notifications.\n\nWith the VPN feature, it sees which servers Prime Video, Sony LIV and ZEE5 look for, and handles Prime Video’s connections to those with the lists of ads. They stay encrypted.\n\nNothing about you is sent to anyone.</string>
     <string name="help_about">About Nonstop</string>
-    <string name="help_about_text">Version %s. Free and open source, with the MIT license. Until version 3.6, it was called Fast Ads.\n\nNot connected to Amazon, JioHotstar or Google. Contains media3, AndroidX and Guava (Apache License 2.0) and the fonts Outfit and Figtree (SIL Open Font License 1.1).</string>
+    <string name="help_about_text">Version %s. Free and open source, with the MIT license. Until version 3.6, it was called Fast Ads.\n\nNot connected to the makers of these apps or to Google. Contains media3, AndroidX and Guava (Apache License 2.0) and the fonts Outfit and Figtree (SIL Open Font License 1.1).</string>
     <string name="web_page">github.com/harrshjain/ad-blocker</string>
     <string name="web_page_code">QR code for the web page</string>
 </resources>

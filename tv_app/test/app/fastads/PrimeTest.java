@@ -20,7 +20,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Tests what Nonstop does for Prime Video: the packets, the connections, and when to cut them. */
+/** Tests what Nonstop does with other apps' packets, and with Prime Video's connections. */
 public final class PrimeTest {
     private static final int PRIME_PORT = 443;
     private static final int OUR_PORT = 40_123;
@@ -55,7 +55,7 @@ public final class PrimeTest {
     // Packets
 
     private static void testLookup() {
-        String[] names = {"QGMG.api.amazonvideo.com", "a.b", "x", "m.media-amazon.com"};
+        String[] names = {"QGMG.api.amazonvideo.com", "a.b", "x", "pubads.g.doubleclick.net"};
         String name = names[random.nextInt(names.length)];
         int kind = random.nextBoolean() ? 1 : random.nextBoolean() ? 28 : 65;
         byte[] query = query(name, kind);
@@ -89,6 +89,11 @@ public final class PrimeTest {
         }
         byte[] failed = answer(packet, lookup.failed());
         check(Packets.get16(failed, 2) == 0x8182 && failed.length == question);
+        byte[] unknown = answer(packet, lookup.unknown());
+        check(Packets.get16(unknown, 2) == 0x8183); // the only thing that is different
+        check(Arrays.equals(Arrays.copyOfRange(unknown, 4, question),
+                Arrays.copyOfRange(failed, 4, question)) && unknown.length == question);
+        check(unknown[0] == query[0] && unknown[1] == query[1]);
 
         byte[] other = new byte[12 + random.nextInt(1000)];
         random.nextBytes(other);

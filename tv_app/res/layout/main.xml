@@ -97,7 +97,7 @@
         android:id="@+id/home"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="250dp"
+        android:layout_marginTop="240dp"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="vertical"
@@ -105,34 +105,25 @@
         android:visibility="gone">
 
         <LinearLayout
+            android:id="@+id/cards"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="186dp"
             android:clipChildren="false"
-            android:orientation="horizontal">
-
-            <app.fastads.AppCard
-                android:id="@+id/hotstar"
-                android:layout_width="412dp"
-                android:layout_height="164dp"
-                android:layout_marginEnd="20dp" />
-
-            <app.fastads.AppCard
-                android:id="@+id/prime"
-                android:layout_width="412dp"
-                android:layout_height="164dp" />
-        </LinearLayout>
+            android:divider="@drawable/gap"
+            android:orientation="horizontal"
+            android:showDividers="middle" />
 
         <TextView
             android:id="@+id/about"
             android:accessibilityLiveRegion="polite"
             style="@style/Body"
-            android:layout_width="800dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="22dp"
             android:textSize="17sp" />
     </LinearLayout>
 
-    <!-- 3. After Prime Video was turned on -->
+    <!-- 3. After an app was turned on that may still be open -->
     <LinearLayout
         android:id="@+id/last_step"
         android:layout_width="match_parent"
@@ -145,17 +136,17 @@
         android:visibility="gone">
 
         <TextView
+            android:id="@+id/last_step_title"
             style="@style/Title"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/last_step_title" />
+            android:layout_height="wrap_content" />
 
         <TextView
+            android:id="@+id/last_step_text"
             style="@style/Body"
             android:layout_width="720dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/last_step_text" />
+            android:layout_marginTop="12dp" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -165,11 +156,11 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/close_prime"
+                android:id="@+id/close_app"
                 style="@style/Button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/open_prime_page" />
+                android:text="@string/open_page" />
 
             <TextView
                 android:id="@+id/skip"

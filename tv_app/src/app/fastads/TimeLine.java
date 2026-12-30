@@ -14,10 +14,7 @@ final class TimeLine {
     /** Where the ad breaks are, as parts of the length. */
     private static final float[] BREAKS = {.24f, .5f, .76f};
 
-    /** Up to here, the line is whole if only some of the ads are gone. */
-    final float halfway;
-
-    /** Up to here, it's whole if all of them are gone. */
+    /** Up to here, the line is whole if all of the ads are gone. */
     final float end;
 
     private final float left;
@@ -36,11 +33,16 @@ final class TimeLine {
         this.width = width;
         gap = width * 1.9f;
         end = right + width;
-        halfway = center(BREAKS[1]) - 5 * gap;
         whole.setShader(new LinearGradient(left, 0, right, 0, context.getColor(from),
                 context.getColor(to), Shader.TileMode.CLAMP));
         broken.setColor(context.getColor(R.color.broken));
         mark.setColor(context.getColor(R.color.ad));
+    }
+
+    /** Up to here, the line is whole if the ads are gone in this many of all apps. */
+    float front(int on, int all) {
+        return on == 0 ? 0 : on == all ? end
+                : center(BREAKS[Math.round(4f * on / all) - 1]) - 5 * gap; // it stops before a mark
     }
 
     private float center(float at) {

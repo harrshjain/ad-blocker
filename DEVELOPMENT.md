@@ -19,6 +19,8 @@ The first build downloads the libraries and the build tool in `tv_app/libs.txt` 
 
 `tv_app/build.sh` first tests the app without a TV. Among other things, it plays thousands of ad breaks against a simulated Hotstar, and stops if a movie would be disturbed for long.
 
+The apps are listed in `App.java`, with their switches and texts. The rest of the app goes through that list.
+
 To see what the app does on the TV, run `adb logcat -s Nonstop`. For all the details, run `adb shell setprop log.tag.Nonstop DEBUG` first. That lasts until the TV restarts.
 
 ## How it works
@@ -37,7 +39,7 @@ The app doesn't change the Hotstar app. It connects to its player, Google's medi
 
 Before a movie and shortly before every break, Prime Video asks one of Amazon's servers for a list of ads. If it can't get one, it plays on without them. Nonstop recognizes the lists by their size and stops them. Everything else gets through, because Prime Video needs the same server to start a movie and to remember where you stopped.
 
-The app uses Android's VPN feature for this, without a VPN server. It only gets Prime Video's name lookups and its encrypted connections to those servers. `PrimeGate.java` and `Relay.java` pass them on, and `PrimeLogic.java` decides what gets through:
+The app uses Android's VPN feature for this, without a VPN server. It only gets the name lookups of the apps that are turned on, and Prime Video's encrypted connections to those servers. `Gate.java` and `Relay.java` pass them on, and `PrimeLogic.java` decides what gets through:
 
 - If there is a break in the middle of a movie, its list wasn't recognized. Then Nonstop cuts Prime Video off from these servers completely while a movie runs, until the TV restarts. The movie itself comes from others. That removes the breaks as well, but then Prime Video can't remember where you stopped.
 - If three movies in a row don't start, Nonstop lets the next one have its ads, in case Prime Video can't start without them anymore.
@@ -51,7 +53,7 @@ If a TV still shows ads, these sizes are the first thing to look at. With the lo
 
 What this did on the Sony:
 
-- On December 30, 2026, version 4.0 left out the ads before a movie and in a break. Prime Video asked seven times for the first lists and twice for the one of the break, and the movie ran on without a stop.
+- On December 30, 2026, versions 4.0 and 4.1 each left out the ads before a movie and in a break. Prime Video asked seven times and twice for the first lists, and twice and three times for the one of the break. Both movies ran on without a stop.
 - On December 29, version 3.6 left out the ads before three episodes and in a break. Prime Video asked three times for each first list and twice for the one of the break, and then played on.
 - On December 25, version 3.2 did the same over HTTP/1.1. The movie started after 7 seconds instead of 18 to 27, and it continued where it had stopped, give or take three minutes. An earlier version that always cut Prime Video off completely left out the breaks in two more movies, but then one of them started from the beginning again.
 - Still open: whether the next episode starts by itself.
@@ -62,10 +64,28 @@ What doesn't work:
 - **Blocking `ters-….aiv-delivery.net`:** these servers only get reports about the ads that were played.
 - **Letting a lookup fail:** Prime Video then finds the address in another way, and goes around Nonstop for all its servers until it's closed completely.
 
+### Sony LIV and ZEE5
+
+Both use Google's library for ads in videos (IMA). For each video, it asks `pubads.g.doubleclick.net` for all the ads, also the ones for later breaks. Nonstop answers this one lookup with "there is no such name" (`Gate.java`), and the library tells the app that it has no ads. Every other lookup gets its normal answer.
+
+- **ZEE5's live channels in HD** come from the same server of Google, with the ads already in them. If that fails, ZEE5 plays the channel from its own servers, without these ads.
+- **Sony LIV's live sport** has its ads from Amazon's MediaTailor. They come as a part of the match, from the same server, so no lookup can keep them away.
+- **An app that is already open** remembers the server's address for a while, and gets the ads for the next video without a lookup. Seen with Sony LIV. That's why Nonstop asks you to close the app once after you've turned it on.
+- **Which app it was**, Android doesn't say. But both look up a server of their own right before, at most 2 seconds earlier in all tests, so the cards can count.
+
+What this did with Sony LIV 6.29.13 and ZEE5 5.93.1 on a simulated device with Android 10, on December 30, 2026, without an account:
+
+- Two shows in Sony LIV started without an ad and had no breaks up to minute 56. Without Nonstop, they had an ad first and a break of 2 minutes.
+- A film in ZEE5 started without the ad of 20 seconds, and had no break in 20 minutes. Without Nonstop, one had 4 ads. A live channel started after 2 to 4 seconds, without ads.
+
+On the Sony TV, with the same versions of both apps and Nonstop 4.1, three videos in Sony LIV and two in ZEE5 played without a stop, most of them also after a jump of several minutes. ZEE5's library gave up within 0.1 seconds after Nonstop's answer ("FAILED_TO_REQUEST_ADS").
+
+Others report that both apps hang if this server is blocked. That happened once with Sony LIV, after jumping ahead extremely fast, because one of its lookups never returned. It didn't happen again in 186 more jumps, with and without Nonstop.
+
 ### The screen
 
-- The line at the top is the logo and a time line in one (`LineView.java`). It runs on without a gap while the ads are gone, only up to the middle if that's true for one of two apps, and is broken otherwise. `MainActivity.java` decides that from the two switches and from the trouble that `PrimeGate` has last seen, such as another VPN app.
-- The cards count breaks, not ads. If Prime Video doesn't get a list, it asks again, so lists that follow within 15 seconds belong to the same break. For Hotstar, the saved time is how long the ads are minus how long they took.
+- The line at the top is the logo and a time line in one (`LineView.java`). It runs on without a gap while the ads are gone in all apps, and is broken from the middle on if that's only true for half of them. `MainActivity.java` decides that from the switches and from the trouble that `Gate` has last seen, such as another VPN app.
+- The cards for JioHotstar and Prime Video count breaks, not ads. If Prime Video doesn't get a list, it asks again, so lists that follow within 15 seconds belong to the same break. For Hotstar, the saved time is how long the ads are minus how long they took. The cards for Sony LIV and ZEE5 count videos, because these apps ask for the ads of all breaks at once.
 - On a TV, the setup opens Android's settings for apps and shows the way from there. If an app opens the page for notification access directly, the remote is stuck there, at least on the simulated Google TV with Android 14.
 - All sizes are for 960 x 540 dp, because every TV has that.
 
@@ -104,7 +124,7 @@ Run it on a device that is always on. If that device is off or asleep, the TV ca
 4. In the Tailscale admin console, open **DNS**, choose **Add nameserver**, then **Custom**, and enter the device's Tailscale address. Turn on **Override DNS servers**. This affects every device on your Tailscale network.
 5. On the TV, open Tailscale, select your avatar, then **App split tunneling**, and tick JioHotstar. Then none of its lookups are filtered.
 
-Tailscale is a VPN app, so it can't run on the TV together with Nonstop for Prime Video.
+Tailscale is a VPN app, so it can't run on the TV together with Nonstop, unless only JioHotstar is turned on there.
 
 If Prime Video stops playing, start the blocker with `--lists` and nothing after it. Then it only uses `rules.txt`, without AdGuard's list.
 
